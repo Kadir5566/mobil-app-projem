@@ -26,9 +26,7 @@ public class GameStateService : IGameStateService
         if (elapsed.TotalMinutes >= 15)
         {
             var intervals = (int)(elapsed.TotalMinutes / 15);
-            // Her 15 dakikada 5 açlık düşer
             CurrentCharacter.Hunger = Math.Max(0, CurrentCharacter.Hunger - (intervals * 5));
-            // Her 15 dakikada 5 enerji dolar
             CurrentCharacter.Stamina = Math.Min(100, CurrentCharacter.Stamina + (intervals * 5));
             CurrentCharacter.LastTickAt = DateTime.UtcNow;
             await _databaseService.SaveCharacterAsync(CurrentCharacter);
@@ -38,32 +36,47 @@ public class GameStateService : IGameStateService
         NotifyStateChanged();
     }
 
-    public async Task FeedHeroAsync()
+    public async Task<string> FeedHeroAsync()
     {
-        if (CurrentCharacter.FoodCount <= 0) return;
-        if (CurrentCharacter.Hunger >= 100) return;
+        if (CurrentCharacter.FoodCount <= 0)
+        {
+            return "Erzak kalmadı! Görev panosundan görev tamamla.";
+        }
+
+        if (CurrentCharacter.Hunger >= 100)
+        {
+            await TriggerHeroAnimationAsync("eat", 600);
+            return "Karakter zaten tamamen tok! (Açlık: 100/100)";
+        }
 
         CurrentCharacter.FoodCount--;
         CurrentCharacter.Hunger = Math.Min(100, CurrentCharacter.Hunger + 35);
         CurrentCharacter.CurrentHp = Math.Min(CurrentCharacter.MaxHp, CurrentCharacter.CurrentHp + 15);
-        
+        CurrentCharacter.LastTickAt = DateTime.UtcNow;
+
         await _databaseService.SaveCharacterAsync(CurrentCharacter);
         await TriggerHeroAnimationAsync("eat", 1000);
         NotifyStateChanged();
+        return "Nefis! Karakterin karnı doydu. (+35 Açlık, +15 Can)";
     }
 
-    public async Task RestHeroAsync()
+    public async Task<string> RestHeroAsync()
     {
-        if (CurrentCharacter.Stamina >= 100 && CurrentCharacter.CurrentHp >= CurrentCharacter.MaxHp) return;
+        if (CurrentCharacter.Stamina >= 100 && CurrentCharacter.CurrentHp >= CurrentCharacter.MaxHp)
+        {
+            await TriggerHeroAnimationAsync("idle", 500);
+            return "Karakter zaten tamamen dinlenmiş ve zinde! (100/100)";
+        }
 
         CurrentCharacter.Stamina = Math.Min(100, CurrentCharacter.Stamina + 45);
         CurrentCharacter.CurrentHp = Math.Min(CurrentCharacter.MaxHp, CurrentCharacter.CurrentHp + 30);
-        // Dinlenmek hafif açlık oluşturur
         CurrentCharacter.Hunger = Math.Max(0, CurrentCharacter.Hunger - 8);
+        CurrentCharacter.LastTickAt = DateTime.UtcNow;
 
         await _databaseService.SaveCharacterAsync(CurrentCharacter);
-        await TriggerHeroAnimationAsync("idle", 500);
+        await TriggerHeroAnimationAsync("idle", 600);
         NotifyStateChanged();
+        return "Kamp ateşinde dinlendin. (+45 Enerji, +30 Can, -8 Açlık)";
     }
 
     public async Task AddRewardsAsync(int xp, int gold, int food)

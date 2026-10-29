@@ -80,6 +80,18 @@ h1, h2, h3, h4, h5, h6, .pixel-title {
     transform: translate(2px, 2px);
 }
 
+.pixel-btn * {
+    pointer-events: none;
+}
+
+.pixel-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: grayscale(0.5);
+    transform: none !important;
+    box-shadow: 2px 2px 0 #000 !important;
+}
+
 .pixel-btn-green {
     background-color: #27ae60;
 }

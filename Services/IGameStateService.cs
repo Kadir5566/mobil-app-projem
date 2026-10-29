@@ -11,8 +11,8 @@ public interface IGameStateService
     string HeroAnimationState { get; set; }
 
     Task InitializeAsync();
-    Task FeedHeroAsync();
-    Task RestHeroAsync();
+    Task<string> FeedHeroAsync();
+    Task<string> RestHeroAsync();
     Task AddRewardsAsync(int xp, int gold, int food);
     Task ApplyCombatDamageAsync(int damage);
     Task HealHeroAsync(int amount);

@@ -53,7 +53,7 @@
 
         @if (!string.IsNullOrEmpty(_campFeedback))
         {
-            <div class="badge bg-warning text-dark mt-2" style="font-family: var(--pixel-font); font-size: 8px;">
+            <div class="badge bg-warning text-dark mt-2 py-2 px-3" style="font-family: var(--pixel-font); font-size: 8px;">
                 @_campFeedback
             </div>
         }
@@ -63,7 +63,6 @@
     <div class="row g-2">
         <div class="col-6">
             <PixelButton Variant="green" Class="w-100 py-3 d-flex flex-column align-items-center gap-1"
-                         Disabled="@(GameState.CurrentCharacter.FoodCount <= 0 || GameState.CurrentCharacter.Hunger >= 100)"
                          OnClick="OnFeedClicked">
                 <span>🍗 BESLE</span>
                 <span style="font-size: 8px; opacity: 0.8;">+35 Açlık / +15 HP</span>
@@ -71,7 +70,6 @@
         </div>
         <div class="col-6">
             <PixelButton Variant="blue" Class="w-100 py-3 d-flex flex-column align-items-center gap-1"
-                         Disabled="@(GameState.CurrentCharacter.Stamina >= 100 && GameState.CurrentCharacter.CurrentHp >= GameState.CurrentCharacter.MaxHp)"
                          OnClick="OnRestClicked">
                 <span>🏕 DİNLEN</span>
                 <span style="font-size: 8px; opacity: 0.8;">+45 Enerji / +30 HP</span>
@@ -83,22 +81,26 @@
 @code {
     private string? _campFeedback;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        GameState.OnChange += StateHasChanged;
+        GameState.OnChange += OnGameStateChanged;
+        await GameState.InitializeAsync();
+    }
+
+    private void OnGameStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
     }
 
     private async Task OnFeedClicked()
     {
-        await GameState.FeedHeroAsync();
-        _campFeedback = "Nefis! Karakterin karnı doydu. (+35 Açlık, +15 Can)";
+        _campFeedback = await GameState.FeedHeroAsync();
         ClearFeedbackDelayed();
     }
 
     private async Task OnRestClicked()
     {
-        await GameState.RestHeroAsync();
-        _campFeedback = "Ateş başında dinlendin. Enerjin yenilendi!";
+        _campFeedback = await GameState.RestHeroAsync();
         ClearFeedbackDelayed();
     }
 
@@ -119,7 +121,7 @@
     {
         _ = Task.Run(async () =>
         {
-            await Task.Delay(2500);
+            await Task.Delay(3000);
             _campFeedback = null;
             await InvokeAsync(StateHasChanged);
         });
@@ -127,6 +129,6 @@
 
     public void Dispose()
     {
-        GameState.OnChange -= StateHasChanged;
+        GameState.OnChange -= OnGameStateChanged;
     }
 }

@@ -1,6 +1,6 @@
 @namespace App.Components.PixelWidgets
 
-<button class="pixel-btn @GetVariantClass() @Class" style="@Style" @onclick="OnClick" disabled="@Disabled">
+<button type="button" class="pixel-btn @GetVariantClass() @Class" style="@Style" @onclick="HandleClick" disabled="@Disabled">
     @ChildContent
 </button>
 
@@ -11,6 +11,14 @@
     [Parameter] public bool Disabled { get; set; } = false;
     [Parameter] public string Class { get; set; } = "";
     [Parameter] public string Style { get; set; } = "";
+
+    private async Task HandleClick(MouseEventArgs e)
+    {
+        if (!Disabled && OnClick.HasDelegate)
+        {
+            await OnClick.InvokeAsync(e);
+        }
+    }
 
     private string GetVariantClass() => Variant.ToLowerInvariant() switch
     {

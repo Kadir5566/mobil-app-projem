@@ -24,7 +24,7 @@ public class DatabaseService : IDatabaseService
             await _db.CreateTableAsync<QuestItem>();
             await _db.CreateTableAsync<InventoryItem>();
 
-            // Seed initial Character if table is empty
+            // Karakter kontrolü ve ilk değerler
             var existingChar = await _db.Table<Character>().FirstOrDefaultAsync();
             if (existingChar == null)
             {
@@ -34,17 +34,25 @@ public class DatabaseService : IDatabaseService
                     Name = "Piksel Şövalye",
                     Level = 1,
                     CurrentXp = 0,
-                    CurrentHp = 100,
+                    CurrentHp = 75,
                     MaxHp = 100,
-                    Hunger = 100,
-                    Stamina = 100,
+                    Hunger = 60, // 60/100: Kullanıcı hemen besleyebilsin
+                    Stamina = 50, // 50/100: Kullanıcı hemen dinlenebilsin
                     Gold = 50,
-                    FoodCount = 3,
+                    FoodCount = 5,
                     BaseStrength = 10,
                     BaseDefense = 5,
                     LastTickAt = DateTime.UtcNow
                 };
                 await _db.InsertAsync(newChar);
+            }
+            else if (existingChar.Hunger >= 100 && existingChar.Stamina >= 100)
+            {
+                // Mevcut karakter doluysa ilk test için değerleri aç/dinlenmeye uygun yap
+                existingChar.Hunger = 60;
+                existingChar.Stamina = 50;
+                existingChar.CurrentHp = Math.Min(existingChar.CurrentHp, 80);
+                await _db.UpdateAsync(existingChar);
             }
 
             // Seed initial Shop / Inventory items if table is empty
