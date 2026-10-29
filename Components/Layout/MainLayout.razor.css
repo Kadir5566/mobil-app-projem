@@ -1,19 +1,23 @@
 .retro-app-shell {
     display: flex;
     flex-direction: column;
+    width: 100%;
     height: 100vh;
-    max-height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
     overflow: hidden;
     background-color: var(--pixel-bg-dark);
 }
 
 .retro-header {
+    flex-shrink: 0;
     background-color: #12141d;
     border-bottom: 3px solid #000;
     box-shadow: 0 2px 0 #2c354d;
     font-family: var(--pixel-font);
     font-size: 10px;
-    z-index: 10;
+    z-index: 20;
+    padding-top: max(8px, env(safe-area-inset-top, 0px));
 }
 
 .badge-level {
@@ -48,25 +52,26 @@
 }
 
 .retro-content {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 70px;
+    padding: 8px 10px 16px 10px;
 }
 
+/* Bottom Retro Arcade Push-Button Bar */
 .retro-bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 60px;
+    flex-shrink: 0;
+    width: 100%;
     background-color: #12141d;
     border-top: 3px solid #000;
-    box-shadow: 0 -2px 0 #2c354d;
+    box-shadow: 0 -3px 0 #2c354d;
     display: flex;
     justify-content: space-around;
-    align-items: center;
+    align-items: stretch;
+    padding: 6px 4px max(14px, env(safe-area-inset-bottom, 12px)) 4px;
     z-index: 100;
+    gap: 4px;
 }
 
 .retro-tab {
@@ -75,21 +80,54 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-decoration: none;
+    background-color: #1b1f2e;
+    border: 2px solid #000;
+    box-shadow: 
+        inset 1px 1px 0px rgba(255, 255, 255, 0.15),
+        inset -1px -1px 0px rgba(0, 0, 0, 0.6),
+        1px 1px 0px #000;
     color: var(--pixel-text-muted);
     font-family: var(--pixel-font);
     font-size: 8px;
-    height: 100%;
-    transition: none;
+    padding: 8px 2px;
+    cursor: pointer;
+    text-decoration: none;
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.retro-tab:active {
+    box-shadow: 
+        inset -1px -1px 0px rgba(255, 255, 255, 0.1),
+        inset 1px 1px 0px rgba(0, 0, 0, 0.7);
+    transform: translateY(1px);
 }
 
 .tab-icon {
-    font-size: 16px;
-    margin-bottom: 2px;
+    font-size: 18px;
+    margin-bottom: 3px;
+    pointer-events: none;
+    line-height: 1;
 }
 
-::deep .retro-tab.active {
+.tab-text {
+    pointer-events: none;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.retro-tab.active {
+    background: linear-gradient(180deg, #2c2411 0%, #1a1608 100%);
+    border-color: var(--pixel-gold);
     color: var(--pixel-gold);
-    background-color: rgba(241, 196, 15, 0.08);
-    box-shadow: inset 0 3px 0 var(--pixel-gold);
+    box-shadow: 
+        inset 2px 2px 0px rgba(241, 196, 15, 0.35),
+        inset -1px -1px 0px rgba(0, 0, 0, 0.7),
+        0 0 6px rgba(241, 196, 15, 0.3);
+}
+
+.retro-tab.active .tab-text {
+    text-shadow: 0 0 4px rgba(241, 196, 15, 0.5);
 }

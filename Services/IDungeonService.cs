@@ -11,6 +11,9 @@ public interface IDungeonService
     bool InCombat { get; }
     bool IsVictory { get; }
     bool IsDefeat { get; }
+    bool IsExpeditionRunning { get; }
+    string? ExpeditionStatus { get; }
+    string? ExpeditionResult { get; }
 
     Task<bool> StartDungeonAsync();
     Task PlayerAttackAsync();
@@ -18,4 +21,6 @@ public interface IDungeonService
     Task<bool> PlayerUsePotionAsync();
     Task FleeAsync();
     Task NextFloorAsync();
+    Task<bool> StartExpeditionAsync();
+    void ResetExpeditionResult();
 }

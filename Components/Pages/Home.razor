@@ -1,5 +1,6 @@
 @page "/"
 @inject IGameStateService GameState
+@inject NavigationManager Navigation
 @implements IDisposable
 
 <div class="container-fluid p-0">
@@ -60,7 +61,7 @@
     </PixelBox>
 
     <!-- Camp Actions -->
-    <div class="row g-2">
+    <div class="row g-2 mb-3">
         <div class="col-6">
             <PixelButton Variant="green" Class="w-100 py-3 d-flex flex-column align-items-center gap-1"
                          OnClick="OnFeedClicked">
@@ -76,6 +77,24 @@
             </PixelButton>
         </div>
     </div>
+
+    <!-- Quick Shortcuts Card -->
+    @if (GameState.CurrentCharacter.FoodCount == 0 || GameState.CurrentCharacter.Stamina < 15)
+    {
+        <PixelBox Class="p-2 text-center" Style="background-color: #12141d;">
+            <div style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-gold);" class="mb-2">
+                @(GameState.CurrentCharacter.FoodCount == 0 ? "🍗 Erzakın kalmadı!" : "⚡ Enerjin azaldı!")
+            </div>
+            <div class="d-flex justify-content-center gap-2">
+                <PixelButton Variant="default" Class="py-1 px-2" OnClick='() => Navigation.NavigateTo("/quests")'>
+                    📜 GÖREV TAMAMLA (+Erzak)
+                </PixelButton>
+                <PixelButton Variant="gold" Class="py-1 px-2" OnClick='() => Navigation.NavigateTo("/shop")'>
+                    🛡 DEMİRCİDEN AL
+                </PixelButton>
+            </div>
+        </PixelBox>
+    }
 </div>
 
 @code {
@@ -111,9 +130,9 @@
         if (GameState.CurrentCharacter.CurrentHp < 35)
             return "Yaralarım sızlıyor... Dinlenmem gerek.";
         if (GameState.CurrentCharacter.Stamina < 20)
-            return "Çok yoruldum, kamp ateşinde uyusam iyi olur.";
+            return "Çok yoruldum, kamp ateşinde dinlensem iyi olur.";
         if (GameState.CurrentCharacter.Level >= 5)
-            return "Kendimi çok güçlü hissediyorum! Zindana inelim!";
+            return "Kendimi çok güçlü hissediyorum! Zindanın derinliklerine inelim!";
         return "Kamp çok huzurlu. Görevleri tamamlayıp ganimet toplayalım!";
     }
 

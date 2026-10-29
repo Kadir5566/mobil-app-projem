@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @inject IGameStateService GameState
+@inject NavigationManager Navigation
 @implements IDisposable
 
 <div class="retro-app-shell">
@@ -9,7 +10,7 @@
             <span class="badge-level">LV.@GameState.CurrentCharacter.Level</span>
             <span class="hero-name">@GameState.CurrentCharacter.Name</span>
         </div>
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
             <div class="d-flex align-items-center gap-1 stat-badge stat-gold" title="Altın">
                 <PixelSprite Sprite="sword" Scale="1" Width="16" Height="16" />
                 <span>@GameState.CurrentCharacter.Gold G</span>
@@ -21,43 +22,59 @@
         </div>
     </header>
 
-    <!-- Main Content Viewport -->
+    <!-- Main Scrollable Content Area -->
     <main class="retro-content">
-        <article class="p-2 p-md-3">
-            @Body
-        </article>
+        @Body
     </main>
 
     <!-- Bottom Retro Mobile Navigation Bar -->
     <nav class="retro-bottom-nav">
-        <NavLink class="retro-tab" href="" Match="NavLinkMatch.All">
+        <button type="button" class="retro-tab @(IsActive("/") ? "active" : "")" @onclick='() => NavigateTo("/")'>
             <span class="tab-icon">🏕</span>
-            <span class="tab-text">Kamp</span>
-        </NavLink>
-        <NavLink class="retro-tab" href="quests">
+            <span class="tab-text">KAMP</span>
+        </button>
+        <button type="button" class="retro-tab @(IsActive("/quests") ? "active" : "")" @onclick='() => NavigateTo("/quests")'>
             <span class="tab-icon">📜</span>
-            <span class="tab-text">Görevler</span>
-        </NavLink>
-        <NavLink class="retro-tab" href="dungeon">
+            <span class="tab-text">GÖREVLER</span>
+        </button>
+        <button type="button" class="retro-tab @(IsActive("/dungeon") ? "active" : "")" @onclick='() => NavigateTo("/dungeon")'>
             <span class="tab-icon">⚔</span>
-            <span class="tab-text">Zindan</span>
-        </NavLink>
-        <NavLink class="retro-tab" href="shop">
+            <span class="tab-text">ZİNDAN</span>
+        </button>
+        <button type="button" class="retro-tab @(IsActive("/shop") ? "active" : "")" @onclick='() => NavigateTo("/shop")'>
             <span class="tab-icon">🛡</span>
-            <span class="tab-text">Demirci</span>
-        </NavLink>
+            <span class="tab-text">DEMİRCİ</span>
+        </button>
     </nav>
 </div>
 
 @code {
     protected override async Task OnInitializedAsync()
     {
-        GameState.OnChange += StateHasChanged;
+        GameState.OnChange += OnStateChanged;
+        Navigation.LocationChanged += OnLocationChanged;
         await GameState.InitializeAsync();
+    }
+
+    private void OnStateChanged() => InvokeAsync(StateHasChanged);
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+
+    private void NavigateTo(string path)
+    {
+        Navigation.NavigateTo(path);
+    }
+
+    private bool IsActive(string path)
+    {
+        var relative = Navigation.ToBaseRelativePath(Navigation.Uri).Trim('/');
+        var target = path.Trim('/');
+        return string.Equals(relative, target, StringComparison.OrdinalIgnoreCase);
     }
 
     public void Dispose()
     {
-        GameState.OnChange -= StateHasChanged;
+        GameState.OnChange -= OnStateChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
     }
 }

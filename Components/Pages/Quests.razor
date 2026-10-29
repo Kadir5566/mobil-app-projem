@@ -6,9 +6,9 @@
 <div class="container-fluid p-0">
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="m-0" style="font-size: 14px; color: var(--pixel-gold);">📜 GÖREV PANOSU</h3>
+        <h3 class="m-0" style="font-size: 13px; color: var(--pixel-gold);">📜 GÖREV PANOSU</h3>
         <span style="font-family: var(--pixel-font); font-size: 8px; color: var(--pixel-text-muted);">
-            @_quests.Count(q => !q.IsCompleted) Aktif Görev
+            @_quests.Count(q => !q.IsCompleted) Aktif Hedef
         </span>
     </div>
 
@@ -20,11 +20,11 @@
                    placeholder="Örn: 20 sayfa kitap oku..." @bind="_newTitle" />
         </div>
         <div class="d-flex justify-content-between align-items-center gap-2">
-            <select class="form-select py-1" style="background-color: #0b0c10; color: #fff; border: 2px solid #000; font-family: var(--pixel-font); font-size: 9px; width: 55%;"
+            <select class="form-select py-1" style="background-color: #0b0c10; color: #fff; border: 2px solid #000; font-family: var(--pixel-font); font-size: 9px; width: 60%;"
                     @bind="_newDifficulty">
-                <option value="@QuestDifficulty.Easy">Kolay (30 XP, 20G, 1 Erzak)</option>
-                <option value="@QuestDifficulty.Medium">Orta (75 XP, 50G, 2 Erzak)</option>
-                <option value="@QuestDifficulty.Hard">Zor (180 XP, 120G, 4 Erzak)</option>
+                <option value="@QuestDifficulty.Easy">Kolay (+30XP, +20G, +1Et)</option>
+                <option value="@QuestDifficulty.Medium">Orta (+75XP, +50G, +2Et)</option>
+                <option value="@QuestDifficulty.Hard">Zor (+180XP, +120G, +4Et)</option>
             </select>
             <PixelButton Variant="green" Class="flex-grow-1 py-2" Disabled="@string.IsNullOrWhiteSpace(_newTitle)" OnClick="OnCreateQuest">
                 + EKLE
@@ -41,11 +41,16 @@
 
     <!-- Active Quests List -->
     <div class="d-flex flex-column gap-2 mb-4">
-        @if (_quests.Count == 0)
+        @if (!_quests.Any(q => !q.IsCompleted))
         {
-            <div class="text-center py-4 text-muted" style="font-family: var(--pixel-font); font-size: 9px;">
-                Henüz bir görev eklenmedi. Yukarıdan yeni bir hedef ekle!
-            </div>
+            <PixelBox Class="text-center py-4">
+                <div style="font-family: var(--pixel-font); font-size: 9px; color: var(--pixel-text-muted);" class="mb-2">
+                    Tüm görevler tamamlandı!
+                </div>
+                <p style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);">
+                    Yukarıdaki formdan yeni bir gerçek hayat görevi ekleyerek karakterini güçlendirebilirsin.
+                </p>
+            </PixelBox>
         }
         else
         {
@@ -61,14 +66,14 @@
                                 @quest.Title
                             </span>
                         </div>
-                        <button class="btn btn-sm btn-outline-danger py-0 px-1" style="font-size: 9px;" @onclick="() => OnDeleteQuest(quest.Id)">✕</button>
+                        <button class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 9px;" @onclick="() => OnDeleteQuest(quest.Id)">✕</button>
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top border-dark">
                         <div class="d-flex gap-2" style="font-family: var(--pixel-font); font-size: 8px;">
                             <span style="color: var(--pixel-xp);">+@quest.RewardXp XP</span>
                             <span style="color: var(--pixel-gold);">+@quest.RewardGold G</span>
-                            <span style="color: #e67e22;">+@quest.RewardFood Erzak</span>
+                            <span style="color: #e67e22;">+@quest.RewardFood Et</span>
                         </div>
                         <PixelButton Variant="green" Class="py-1 px-3" OnClick="() => OnCompleteQuest(quest.Id)">
                             ✓ TAMAMLA
@@ -83,7 +88,7 @@
     @if (_quests.Any(q => q.IsCompleted))
     {
         <div class="mt-4">
-            <h5 style="font-family: var(--pixel-font); font-size: 10px; color: var(--pixel-text-muted);" class="mb-2">TAMAMLANAN GÖREVLER</h5>
+            <h5 style="font-family: var(--pixel-font); font-size: 9px; color: var(--pixel-text-muted);" class="mb-2">TAMAMLANAN GÖREVLER</h5>
             <div class="d-flex flex-column gap-1 opacity-75">
                 @foreach (var quest in _quests.Where(q => q.IsCompleted).Take(5))
                 {
@@ -91,7 +96,7 @@
                         <span style="text-decoration: line-through; font-family: var(--pixel-font-secondary); font-size: 11px; color: #7f8c8d;">
                             @quest.Title
                         </span>
-                        <span class="text-success" style="font-family: var(--pixel-font); font-size: 7px;">BAŞARILDI</span>
+                        <span class="text-success" style="font-family: var(--pixel-font); font-size: 7px;">✓ BAŞARILDI</span>
                     </div>
                 }
             </div>
@@ -107,9 +112,11 @@
 
     protected override async Task OnInitializedAsync()
     {
-        GameState.OnChange += StateHasChanged;
+        GameState.OnChange += OnStateChanged;
         await LoadQuestsAsync();
     }
+
+    private void OnStateChanged() => InvokeAsync(StateHasChanged);
 
     private async Task LoadQuestsAsync()
     {
@@ -171,6 +178,6 @@
 
     public void Dispose()
     {
-        GameState.OnChange -= StateHasChanged;
+        GameState.OnChange -= OnStateChanged;
     }
 }

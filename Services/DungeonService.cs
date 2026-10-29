@@ -16,16 +16,107 @@ public class DungeonService : IDungeonService
     public bool IsVictory { get; private set; } = false;
     public bool IsDefeat { get; private set; } = false;
 
+    // Otomatik Keşif Durumu
+    public bool IsExpeditionRunning { get; private set; } = false;
+    public string? ExpeditionStatus { get; private set; }
+    public string? ExpeditionResult { get; private set; }
+
     public DungeonService(IGameStateService gameStateService, IDatabaseService databaseService)
     {
         _gameStateService = gameStateService;
         _databaseService = databaseService;
     }
 
+    public void ResetExpeditionResult()
+    {
+        ExpeditionResult = null;
+        ExpeditionStatus = null;
+        NotifyCombatChange();
+    }
+
+    public async Task<bool> StartExpeditionAsync()
+    {
+        var hero = _gameStateService.CurrentCharacter;
+        if (hero.CurrentHp <= 0 || hero.Stamina < 15 || IsExpeditionRunning || InCombat)
+        {
+            return false;
+        }
+
+        await _gameStateService.ConsumeStaminaAsync(15);
+        IsExpeditionRunning = true;
+        ExpeditionResult = null;
+        ExpeditionStatus = $"Kat {CurrentFloor}'e iniliyor... Meşaleler yakıldı.";
+        NotifyCombatChange();
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(1200);
+                ExpeditionStatus = $"Kat {CurrentFloor} canavarları ile çarpışılıyor...";
+                NotifyCombatChange();
+
+                await Task.Delay(1400);
+                ExpeditionStatus = "Terk edilmiş zindan sandığı açılıyor...";
+                NotifyCombatChange();
+
+                await Task.Delay(1000);
+
+                // Ganimet ve Hasar Hesabı
+                var scale = 1.0 + (CurrentFloor - 1) * 0.25;
+                var xpReward = (int)(45 * scale);
+                var goldReward = (int)(35 * scale);
+                
+                // Oyuncunun defansı hasarı azaltır
+                var baseDmg = Math.Max(3, (int)(18 * scale) - (_gameStateService.TotalDefense / 2));
+                var damageTaken = Math.Max(2, baseDmg + Random.Shared.Next(-2, 3));
+
+                await _gameStateService.ApplyCombatDamageAsync(damageTaken);
+                await _gameStateService.AddRewardsAsync(xpReward, goldReward, 0);
+
+                var bonusItems = new List<string>();
+                // %35 ihtimalle Erzak
+                if (Random.Shared.Next(100) < 35)
+                {
+                    await _gameStateService.AddRewardsAsync(0, 0, 1);
+                    bonusItems.Add("1 Erzak (Et)");
+                }
+
+                // %20 ihtimalle Can İksiri
+                if (Random.Shared.Next(100) < 20)
+                {
+                    var items = await _databaseService.GetInventoryItemsAsync();
+                    var potion = items.FirstOrDefault(i => i.Type == ItemType.Potion);
+                    if (potion != null)
+                    {
+                        potion.IsPurchased = true;
+                        await _databaseService.UpdateInventoryItemAsync(potion);
+                        bonusItems.Add("1 Can İksiri");
+                    }
+                }
+
+                var bonusStr = bonusItems.Count > 0 ? $" Ekstra Bulunan: {string.Join(", ", bonusItems)}!" : "";
+                ExpeditionResult = $"★ Kat {CurrentFloor} Keşfi Tamamlandı!\n+{xpReward} XP, +{goldReward} Altın kazandın! ({damageTaken} Hasar aldın).{bonusStr}";
+                AddLog($"Keşif tamamlandı: +{xpReward} XP, +{goldReward} Altın.{bonusStr}");
+            }
+            catch (Exception ex)
+            {
+                ExpeditionResult = $"Keşif sırasında sorun oluştu: {ex.Message}";
+            }
+            finally
+            {
+                IsExpeditionRunning = false;
+                NotifyCombatChange();
+            }
+        });
+
+        return true;
+    }
+
     public async Task<bool> StartDungeonAsync()
     {
         var hero = _gameStateService.CurrentCharacter;
-        if (hero.CurrentHp <= 0 || hero.Stamina < 15)
+        if (hero.CurrentHp <= 0 || hero.Stamina < 15 || IsExpeditionRunning)
         {
             return false;
         }
@@ -45,7 +136,6 @@ public class DungeonService : IDungeonService
 
     private void SpawnMonsterForFloor(int floor)
     {
-        // Kat numarasına göre canavar seçimi ve ölçekleme
         var scale = 1.0 + (floor - 1) * 0.25;
         if (floor % 3 == 1)
         {
@@ -115,9 +205,9 @@ public class DungeonService : IDungeonService
             AddLog($"★ ZAFER! {CurrentMonster.Name} mağlup edildi!");
             AddLog($"+{CurrentMonster.RewardXp} XP ve +{CurrentMonster.RewardGold} Altın kazandın.");
             await _gameStateService.AddRewardsAsync(CurrentMonster.RewardXp, CurrentMonster.RewardGold, 0);
-            
-            // %25 ihtimalle yemek düşme şansı
-            if (Random.Shared.Next(100) < 25)
+
+            // %30 ihtimalle yemek düşme şansı
+            if (Random.Shared.Next(100) < 30)
             {
                 AddLog("Canavardan taze et (Erzak) düştü!");
                 await _gameStateService.AddRewardsAsync(0, 0, 1);
@@ -136,7 +226,6 @@ public class DungeonService : IDungeonService
         if (!InCombat || CurrentMonster == null || IsVictory || IsDefeat) return;
 
         AddLog("Kalkanını kaldırdın ve savunma pozisyonu aldın!");
-        // Savunmada yarı hasar alır ve 5 enerji geri kazanır
         _gameStateService.CurrentCharacter.Stamina = Math.Min(100, _gameStateService.CurrentCharacter.Stamina + 5);
 
         await MonsterCounterAttackAsync(defenseModifier: 0.4);
