@@ -1,0 +1,234 @@
+@using System.Text.Json
+@using System.Text.Json.Serialization
+@inject IJSRuntime JSRuntime
+@implements IDisposable
+
+@if (_frames != null && _frames.Count > 0 && _meta != null)
+{
+    var currentFrame = _frames[_currentFrameIndex].Frame;
+    var frameWidth = currentFrame.W * Scale;
+    var frameHeight = currentFrame.H * Scale;
+    var totalWidth = _meta.Size.W * Scale;
+    var totalHeight = _meta.Size.H * Scale;
+    var posX = -(currentFrame.X * Scale);
+    var posY = -(currentFrame.Y * Scale);
+
+    <div class="idle-sprite"
+         style="
+            width: @(frameWidth)px;
+            height: @(frameHeight)px;
+            background-image: url('@ImagePath');
+            background-repeat: no-repeat;
+            background-position: @(posX)px @(posY)px;
+            background-size: @(totalWidth)px @(totalHeight)px;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            -webkit-optimize-contrast: pixelated;
+            display: inline-block;
+         "
+         title="@_frames[_currentFrameIndex].Filename">
+    </div>
+}
+else if (!string.IsNullOrEmpty(_errorMessage))
+{
+    <div class="text-danger small">@_errorMessage</div>
+}
+else
+{
+    <div class="text-muted small">Animasyon yükleniyor...</div>
+}
+
+@code {
+    [Parameter]
+    public int Scale { get; set; } = 4;
+
+    [Parameter]
+    public string JsonPath { get; set; } = "sprites/idle.json";
+
+    [Parameter]
+    public string ImagePath { get; set; } = "sprites/idle.png";
+
+    private List<AsepriteFrameItem>? _frames;
+    private AsepriteMeta? _meta;
+    private int _currentFrameIndex = 0;
+    private CancellationTokenSource? _cts;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSpriteDataAsync();
+    }
+
+    private async Task LoadSpriteDataAsync()
+    {
+        try
+        {
+            var jsonString = await ReadJsonFileAsync();
+            if (string.IsNullOrWhiteSpace(jsonString))
+            {
+                _errorMessage = "Sprite verisi okunamadı.";
+                return;
+            }
+
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            };
+
+            var data = JsonSerializer.Deserialize<AsepriteData>(jsonString, options);
+            if (data?.Frames != null && data.Frames.Count > 0)
+            {
+                _frames = data.Frames;
+                _meta = data.Meta;
+                _currentFrameIndex = 0;
+                StartAnimationLoop();
+            }
+            else
+            {
+                _errorMessage = "Sprite kareleri bulunamadı.";
+            }
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Animasyon yüklenirken hata oluştu: {ex.Message}";
+        }
+    }
+
+    private async Task<string?> ReadJsonFileAsync()
+    {
+        var cleanPath = JsonPath.TrimStart('/');
+
+        // 1. Android ve paket içi varlıklar (MAUI FileSystem)
+        try
+        {
+            using var stream = await FileSystem.OpenAppPackageFileAsync("wwwroot/" + cleanPath);
+            using var reader = new StreamReader(stream);
+            return await reader.ReadToEndAsync();
+        }
+        catch { }
+
+        try
+        {
+            using var stream = await FileSystem.OpenAppPackageFileAsync(cleanPath);
+            using var reader = new StreamReader(stream);
+            return await reader.ReadToEndAsync();
+        }
+        catch { }
+
+        // 2. Doğrudan dosya sistemi (Windows / Geliştirme ortamı)
+        try
+        {
+            var basePath = AppContext.BaseDirectory;
+            var localPath = Path.Combine(basePath, "wwwroot", cleanPath.Replace('/', Path.DirectorySeparatorChar));
+            if (File.Exists(localPath))
+            {
+                return await File.ReadAllTextAsync(localPath);
+            }
+        }
+        catch { }
+
+        // 3. WebView fetch yöntemi (Her platformda çalışan evrensel yedek)
+        try
+        {
+            var jsCode = $"(async () => {{ const r = await fetch('{cleanPath}'); return await r.text(); }})()";
+            return await JSRuntime.InvokeAsync<string>("eval", jsCode);
+        }
+        catch { }
+
+        return null;
+    }
+
+    private void StartAnimationLoop()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+        var token = _cts.Token;
+
+        _ = Task.Run(async () =>
+        {
+            while (!token.IsCancellationRequested)
+            {
+                if (_frames == null || _frames.Count == 0)
+                {
+                    break;
+                }
+
+                var current = _frames[_currentFrameIndex];
+                var delay = current.Duration > 0 ? current.Duration : 100;
+
+                try
+                {
+                    await Task.Delay(delay, token);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+
+                if (token.IsCancellationRequested) break;
+
+                _currentFrameIndex = (_currentFrameIndex + 1) % _frames.Count;
+                await InvokeAsync(StateHasChanged);
+            }
+        }, token);
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = null;
+    }
+
+    public class AsepriteData
+    {
+        [JsonPropertyName("frames")]
+        public List<AsepriteFrameItem> Frames { get; set; } = new();
+
+        [JsonPropertyName("meta")]
+        public AsepriteMeta Meta { get; set; } = new();
+    }
+
+    public class AsepriteFrameItem
+    {
+        [JsonPropertyName("filename")]
+        public string Filename { get; set; } = "";
+
+        [JsonPropertyName("frame")]
+        public AsepriteRect Frame { get; set; } = new();
+
+        [JsonPropertyName("duration")]
+        public int Duration { get; set; } = 100;
+    }
+
+    public class AsepriteRect
+    {
+        [JsonPropertyName("x")]
+        public int X { get; set; }
+
+        [JsonPropertyName("y")]
+        public int Y { get; set; }
+
+        [JsonPropertyName("w")]
+        public int W { get; set; }
+
+        [JsonPropertyName("h")]
+        public int H { get; set; }
+    }
+
+    public class AsepriteMeta
+    {
+        [JsonPropertyName("size")]
+        public AsepriteSize Size { get; set; } = new();
+    }
+
+    public class AsepriteSize
+    {
+        [JsonPropertyName("w")]
+        public int W { get; set; }
+
+        [JsonPropertyName("h")]
+        public int H { get; set; }
+    }
+}
