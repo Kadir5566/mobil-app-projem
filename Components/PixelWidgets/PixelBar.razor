@@ -1,0 +1,28 @@
+@namespace App.Components.PixelWidgets
+
+<div class="mb-2">
+    @if (!string.IsNullOrEmpty(Title))
+    {
+        <div class="d-flex justify-content-between mb-1" style="font-family: var(--pixel-font); font-size: 8px;">
+            <span style="color: @Color;">@Title</span>
+            <span>@Current / @Max</span>
+        </div>
+    }
+    <div class="pixel-bar-container">
+        <div class="pixel-bar-fill" style="width: @Percentage%; background-color: @Color;"></div>
+        @if (ShowInsideLabel)
+        {
+            <div class="pixel-bar-label">@Current / @Max</div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public int Current { get; set; } = 100;
+    [Parameter] public int Max { get; set; } = 100;
+    [Parameter] public string Color { get; set; } = "var(--pixel-hp)";
+    [Parameter] public bool ShowInsideLabel { get; set; } = false;
+
+    private int Percentage => Max > 0 ? Math.Clamp((int)((double)Current / Max * 100), 0, 100) : 0;
+}

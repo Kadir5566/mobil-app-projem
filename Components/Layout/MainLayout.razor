@@ -1,17 +1,63 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@inject IGameStateService GameState
+@implements IDisposable
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
-
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+<div class="retro-app-shell">
+    <!-- Top Retro Stats Header -->
+    <header class="retro-header px-3 py-2 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge-level">LV.@GameState.CurrentCharacter.Level</span>
+            <span class="hero-name">@GameState.CurrentCharacter.Name</span>
         </div>
+        <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-1 stat-badge stat-gold" title="Altın">
+                <PixelSprite Sprite="sword" Scale="1" Width="16" Height="16" />
+                <span>@GameState.CurrentCharacter.Gold G</span>
+            </div>
+            <div class="d-flex align-items-center gap-1 stat-badge stat-food" title="Erzak">
+                <PixelSprite Sprite="meat" Scale="1" Width="16" Height="16" />
+                <span>@GameState.CurrentCharacter.FoodCount</span>
+            </div>
+        </div>
+    </header>
 
-        <article class="content px-4">
+    <!-- Main Content Viewport -->
+    <main class="retro-content">
+        <article class="p-2 p-md-3">
             @Body
         </article>
     </main>
+
+    <!-- Bottom Retro Mobile Navigation Bar -->
+    <nav class="retro-bottom-nav">
+        <NavLink class="retro-tab" href="" Match="NavLinkMatch.All">
+            <span class="tab-icon">🏕</span>
+            <span class="tab-text">Kamp</span>
+        </NavLink>
+        <NavLink class="retro-tab" href="quests">
+            <span class="tab-icon">📜</span>
+            <span class="tab-text">Görevler</span>
+        </NavLink>
+        <NavLink class="retro-tab" href="dungeon">
+            <span class="tab-icon">⚔</span>
+            <span class="tab-text">Zindan</span>
+        </NavLink>
+        <NavLink class="retro-tab" href="shop">
+            <span class="tab-icon">🛡</span>
+            <span class="tab-text">Demirci</span>
+        </NavLink>
+    </nav>
 </div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        GameState.OnChange += StateHasChanged;
+        await GameState.InitializeAsync();
+    }
+
+    public void Dispose()
+    {
+        GameState.OnChange -= StateHasChanged;
+    }
+}

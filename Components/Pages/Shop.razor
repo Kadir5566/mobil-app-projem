@@ -1,0 +1,183 @@
+@page "/shop"
+@inject IInventoryService InventoryService
+@inject IGameStateService GameState
+@implements IDisposable
+
+<div class="container-fluid p-0">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3 class="m-0" style="font-size: 13px; color: var(--pixel-gold);">🛡 DEMİRCİ & ÇANTA</h3>
+        <span style="font-family: var(--pixel-font); font-size: 9px; color: var(--pixel-gold);">
+            ALTIN: @GameState.CurrentCharacter.Gold G
+        </span>
+    </div>
+
+    <!-- Tab Toggle -->
+    <div class="d-flex gap-2 mb-3">
+        <PixelButton Variant="@(_activeTab == "shop" ? "gold" : "default")" Class="flex-grow-1 py-2" OnClick="@(() => _activeTab = "shop")">
+            🏪 DEMİRCİ DÜKKANI
+        </PixelButton>
+        <PixelButton Variant="@(_activeTab == "inventory" ? "gold" : "default")" Class="flex-grow-1 py-2" OnClick="@(() => _activeTab = "inventory")">
+            🎒 ÇANTAM
+        </PixelButton>
+    </div>
+
+    @if (!string.IsNullOrEmpty(_feedbackMessage))
+    {
+        <div class="alert alert-info py-2 mb-3" style="font-family: var(--pixel-font); font-size: 8px; background-color: #2980b9; border: 2px solid #000; color: #fff;">
+            @_feedbackMessage
+        </div>
+    }
+
+    <!-- Shop Tab Content -->
+    @if (_activeTab == "shop")
+    {
+        <div class="d-flex flex-column gap-2 mb-4">
+            @foreach (var item in _allItems)
+            {
+                <PixelBox Class="p-2">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-3">
+                            <PixelSprite Sprite="@item.IconKey" Scale="2" Width="16" Height="16" />
+                            <div>
+                                <div style="font-family: var(--pixel-font); font-size: 9px; color: #fff;">@item.Name</div>
+                                <div style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);">@item.Description</div>
+                                <div style="font-family: var(--pixel-font); font-size: 8px; color: var(--pixel-gold);" class="mt-1">
+                                    FİYAT: @item.Price G
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            @if (item.IsPurchased && item.Type != ItemType.Food && item.Type != ItemType.Potion)
+                            {
+                                <span class="badge bg-secondary" style="font-family: var(--pixel-font); font-size: 8px;">SATIN ALINDI</span>
+                            }
+                            else
+                            {
+                                <PixelButton Variant="green" Class="py-1 px-3"
+                                             Disabled="@(GameState.CurrentCharacter.Gold < item.Price)"
+                                             OnClick="() => OnBuyItem(item.Id)">
+                                    AL
+                                </PixelButton>
+                            }
+                        </div>
+                    </div>
+                </PixelBox>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- Inventory Tab Content -->
+        <PixelBox Class="mb-3 p-2 text-center" Style="background-color: #12141d;">
+            <div class="d-flex justify-content-around" style="font-family: var(--pixel-font); font-size: 8px;">
+                <span class="text-warning">⚔ TOPLAM GÜÇ: @GameState.TotalStrength</span>
+                <span class="text-info">🛡 TOPLAM DEFANS: @GameState.TotalDefense</span>
+            </div>
+        </PixelBox>
+
+        <div class="d-flex flex-column gap-2 mb-4">
+            @if (!_allItems.Any(i => i.IsPurchased || i.IsEquipped))
+            {
+                <div class="text-center py-4 text-muted" style="font-family: var(--pixel-font); font-size: 9px;">
+                    Çantan henüz boş. Demirci dükkanından silah veya zırh satın al!
+                </div>
+            }
+            else
+            {
+                @foreach (var item in _allItems.Where(i => i.IsPurchased || i.IsEquipped))
+                {
+                    <PixelBox Class="p-2" GoldBorder="@item.IsEquipped">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-3">
+                                <PixelSprite Sprite="@item.IconKey" Scale="2" Width="16" Height="16" />
+                                <div>
+                                    <div style="font-family: var(--pixel-font); font-size: 9px; color: #fff;">
+                                        @item.Name
+                                        @if (item.IsEquipped)
+                                        {
+                                            <span class="badge bg-success ms-1" style="font-size: 7px;">KUŞANILDI</span>
+                                        }
+                                    </div>
+                                    <div style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);">
+                                        @item.Description
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                @if (item.Type == ItemType.Weapon || item.Type == ItemType.Armor)
+                                {
+                                    <PixelButton Variant="@(item.IsEquipped ? "red" : "blue")" Class="py-1 px-2"
+                                                 OnClick="() => OnToggleEquip(item.Id)">
+                                        @(item.IsEquipped ? "ÇIKAR" : "KUŞAN")
+                                    </PixelButton>
+                                }
+                                else if (item.Type == ItemType.Potion)
+                                {
+                                    <span class="badge bg-info text-dark" style="font-family: var(--pixel-font); font-size: 7px;">SAVAŞTA KULLAN</span>
+                                }
+                            </div>
+                        </div>
+                    </PixelBox>
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private string _activeTab = "shop";
+    private List<InventoryItem> _allItems = new();
+    private string? _feedbackMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        GameState.OnChange += StateHasChanged;
+        await LoadInventoryAsync();
+    }
+
+    private async Task LoadInventoryAsync()
+    {
+        _allItems = await InventoryService.GetAllItemsAsync();
+    }
+
+    private async Task OnBuyItem(int itemId)
+    {
+        var success = await InventoryService.BuyItemAsync(itemId);
+        if (success)
+        {
+            _feedbackMessage = "Satın alma başarılı! Eşya çantana eklendi.";
+            await LoadInventoryAsync();
+        }
+        else
+        {
+            _feedbackMessage = "Yetersiz altın!";
+        }
+        ClearFeedbackDelayed();
+    }
+
+    private async Task OnToggleEquip(int itemId)
+    {
+        await InventoryService.ToggleEquipAsync(itemId);
+        await LoadInventoryAsync();
+        _feedbackMessage = "Ekipman güncellendi!";
+        ClearFeedbackDelayed();
+    }
+
+    private void ClearFeedbackDelayed()
+    {
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(2500);
+            _feedbackMessage = null;
+            await InvokeAsync(StateHasChanged);
+        });
+    }
+
+    public void Dispose()
+    {
+        GameState.OnChange -= StateHasChanged;
+    }
+}

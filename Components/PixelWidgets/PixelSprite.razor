@@ -1,0 +1,215 @@
+@namespace App.Components.PixelWidgets
+
+<div class="pixel-sprite-wrapper @GetAnimationClass()" style="width: @(Width * Scale)px; height: @(Height * Scale)px; display: inline-block;">
+    <svg width="@(Width * Scale)" height="@(Height * Scale)" viewBox="0 0 @Width @Height"
+         xmlns="http://www.w3.org/2000/svg"
+         style="image-rendering: pixelated; shape-rendering: crispEdges;">
+        @switch (Sprite.ToLowerInvariant())
+        {
+            case "hero":
+                @RenderHero()
+                break;
+            case "slime":
+                @RenderSlime()
+                break;
+            case "goblin":
+                @RenderGoblin()
+                break;
+            case "skeleton":
+                @RenderSkeleton()
+                break;
+            case "campfire":
+                @RenderCampfire()
+                break;
+            case "sword":
+                @RenderSword()
+                break;
+            case "shield":
+                @RenderShield()
+                break;
+            case "potion":
+                @RenderPotion()
+                break;
+            case "meat":
+                @RenderMeat()
+                break;
+            default:
+                @RenderHero()
+                break;
+        }
+    </svg>
+</div>
+
+@code {
+    [Parameter] public string Sprite { get; set; } = "hero";
+    [Parameter] public string Animation { get; set; } = "idle"; // idle, eat, attack, hurt
+    [Parameter] public int Scale { get; set; } = 4;
+    [Parameter] public int Width { get; set; } = 16;
+    [Parameter] public int Height { get; set; } = 16;
+
+    private string GetAnimationClass() => Animation.ToLowerInvariant() switch
+    {
+        "eat" => "anim-eat",
+        "attack" => "anim-attack",
+        "hurt" => "anim-hurt",
+        _ => "anim-idle"
+    };
+
+    private RenderFragment RenderHero() => __builder =>
+    {
+        // 16x16 Pixel Knight Hero
+        // Helmet / Head
+        <rect x="5" y="1" width="6" height="2" fill="#2c3e50" />
+        <rect x="4" y="2" width="8" height="5" fill="#34495e" />
+        <rect x="7" y="0" width="2" height="2" fill="#e74c3c" /> <!-- Red plume -->
+        <rect x="5" y="4" width="6" height="2" fill="#1a252f" /> <!-- Visor slot -->
+        <rect x="6" y="4" width="1" height="1" fill="#3498db" /> <!-- Eye glint 1 -->
+        <rect x="9" y="4" width="1" height="1" fill="#3498db" /> <!-- Eye glint 2 -->
+
+        // Body / Armor
+        <rect x="4" y="7" width="8" height="5" fill="#2980b9" /> <!-- Blue Chestplate -->
+        <rect x="7" y="8" width="2" height="3" fill="#f1c40f" /> <!-- Gold emblem -->
+        <rect x="3" y="7" width="1" height="3" fill="#7f8c8d" /> <!-- Left pauldron -->
+        <rect x="12" y="7" width="1" height="3" fill="#7f8c8d" /> <!-- Right pauldron -->
+
+        // Sword on right hand
+        <rect x="13" y="4" width="1" height="7" fill="#bdc3c7" /> <!-- Blade -->
+        <rect x="12" y="11" width="3" height="1" fill="#f39c12" /> <!-- Guard -->
+        <rect x="13" y="12" width="1" height="2" fill="#795548" /> <!-- Handle -->
+
+        // Belt & Legs
+        <rect x="5" y="12" width="6" height="1" fill="#5d4037" /> <!-- Belt -->
+        <rect x="5" y="13" width="2" height="3" fill="#34495e" /> <!-- Left Leg -->
+        <rect x="9" y="13" width="2" height="3" fill="#34495e" /> <!-- Right Leg -->
+        <rect x="4" y="15" width="3" height="1" fill="#1a252f" /> <!-- Left Boot -->
+        <rect x="9" y="15" width="3" height="1" fill="#1a252f" /> <!-- Right Boot -->
+    };
+
+    private RenderFragment RenderSlime() => __builder =>
+    {
+        // 16x16 Cute Green Gelatinous Slime
+        <rect x="5" y="6" width="6" height="2" fill="#2ecc71" />
+        <rect x="3" y="8" width="10" height="3" fill="#2ecc71" />
+        <rect x="2" y="11" width="12" height="4" fill="#27ae60" />
+        <rect x="3" y="15" width="10" height="1" fill="#1e8449" />
+
+        // Highlight
+        <rect x="4" y="8" width="2" height="1" fill="#abebc6" />
+        <rect x="3" y="9" width="1" height="2" fill="#abebc6" />
+
+        // Big Eyes
+        <rect x="5" y="10" width="2" height="3" fill="#000000" />
+        <rect x="9" y="10" width="2" height="3" fill="#000000" />
+        <rect x="5" y="10" width="1" height="1" fill="#ffffff" />
+        <rect x="9" y="10" width="1" height="1" fill="#ffffff" />
+
+        // Cute Blush
+        <rect x="3" y="13" width="2" height="1" fill="#f1948a" />
+        <rect x="11" y="13" width="2" height="1" fill="#f1948a" />
+    };
+
+    private RenderFragment RenderGoblin() => __builder =>
+    {
+        // 16x16 Grumpy Goblin
+        <rect x="1" y="5" width="2" height="3" fill="#16a085" /> <!-- Left Pointy Ear -->
+        <rect x="13" y="5" width="2" height="3" fill="#16a085" /> <!-- Right Pointy Ear -->
+        <rect x="4" y="4" width="8" height="6" fill="#1abc9c" /> <!-- Head -->
+        <rect x="5" y="6" width="2" height="2" fill="#c0392b" /> <!-- Red eyes -->
+        <rect x="9" y="6" width="2" height="2" fill="#c0392b" />
+        <rect x="6" y="6" width="1" height="1" fill="#f39c12" />
+        <rect x="10" y="6" width="1" height="1" fill="#f39c12" />
+        <rect x="6" y="9" width="4" height="1" fill="#0e6251" /> <!-- Mouth with fang -->
+        <rect x="7" y="8" width="1" height="1" fill="#ffffff" />
+
+        // Body
+        <rect x="4" y="10" width="8" height="4" fill="#795548" /> <!-- Tunic -->
+        <rect x="5" y="14" width="2" height="2" fill="#16a085" />
+        <rect x="9" y="14" width="2" height="2" fill="#16a085" />
+        // Spiked Club
+        <rect x="13" y="8" width="2" height="6" fill="#5d4037" />
+        <rect x="12" y="7" width="4" height="2" fill="#8d6e63" />
+        <rect x="14" y="6" width="1" height="1" fill="#bdc3c7" />
+    };
+
+    private RenderFragment RenderSkeleton() => __builder =>
+    {
+        // 16x16 Skeleton Warrior
+        <rect x="5" y="3" width="6" height="5" fill="#ecf0f1" /> <!-- Skull -->
+        <rect x="6" y="5" width="1" height="2" fill="#000" /> <!-- Eye holes -->
+        <rect x="9" y="5" width="1" height="2" fill="#000" />
+        <rect x="6" y="5" width="1" height="1" fill="#e74c3c" /> <!-- Glowing eye -->
+        <rect x="6" y="7" width="4" height="1" fill="#7f8c8d" /> <!-- Teeth -->
+
+        // Spine & Ribs
+        <rect x="7" y="8" width="2" height="5" fill="#bdc3c7" />
+        <rect x="5" y="9" width="6" height="1" fill="#ecf0f1" />
+        <rect x="5" y="11" width="6" height="1" fill="#ecf0f1" />
+
+        // Legs
+        <rect x="5" y="13" width="2" height="3" fill="#bdc3c7" />
+        <rect x="9" y="13" width="2" height="3" fill="#bdc3c7" />
+    };
+
+    private RenderFragment RenderCampfire() => __builder =>
+    {
+        // 16x16 Cozy Animated Campfire
+        // Wood Logs
+        <rect x="3" y="12" width="10" height="2" fill="#5d4037" />
+        <rect x="4" y="14" width="8" height="2" fill="#3e2723" />
+        <rect x="2" y="13" width="2" height="2" fill="#8d6e63" />
+        <rect x="12" y="13" width="2" height="2" fill="#8d6e63" />
+
+        // Outer Orange/Red Flame
+        <rect x="5" y="7" width="6" height="5" fill="#e67e22" />
+        <rect x="6" y="4" width="4" height="4" fill="#e74c3c" />
+        <rect x="7" y="2" width="2" height="3" fill="#e74c3c" />
+
+        // Inner Yellow Core
+        <rect x="6" y="8" width="4" height="4" fill="#f1c40f" />
+        <rect x="7" y="5" width="2" height="4" fill="#f39c12" />
+        <rect x="7" y="9" width="2" height="2" fill="#ffffff" />
+    };
+
+    private RenderFragment RenderSword() => __builder =>
+    {
+        <rect x="9" y="1" width="3" height="3" fill="#ecf0f1" />
+        <rect x="7" y="4" width="3" height="3" fill="#bdc3c7" />
+        <rect x="5" y="7" width="3" height="3" fill="#95a5a6" />
+        <rect x="3" y="9" width="3" height="3" fill="#f1c40f" /> <!-- Crossguard -->
+        <rect x="6" y="10" width="3" height="2" fill="#f39c12" />
+        <rect x="2" y="12" width="2" height="3" fill="#795548" /> <!-- Hilt -->
+        <rect x="1" y="14" width="2" height="2" fill="#f1c40f" /> <!-- Pommel -->
+    };
+
+    private RenderFragment RenderShield() => __builder =>
+    {
+        <rect x="3" y="2" width="10" height="2" fill="#3498db" />
+        <rect x="2" y="4" width="12" height="6" fill="#2980b9" />
+        <rect x="3" y="10" width="10" height="3" fill="#1f618d" />
+        <rect x="5" y="13" width="6" height="2" fill="#1f618d" />
+        <rect x="7" y="15" width="2" height="1" fill="#154360" />
+        // Crest
+        <rect x="7" y="4" width="2" height="7" fill="#f1c40f" />
+        <rect x="5" y="6" width="6" height="2" fill="#f1c40f" />
+    };
+
+    private RenderFragment RenderPotion() => __builder =>
+    {
+        <rect x="7" y="2" width="2" height="2" fill="#d35400" /> <!-- Cork -->
+        <rect x="6" y="4" width="4" height="2" fill="#bdc3c7" /> <!-- Neck -->
+        <rect x="4" y="6" width="8" height="8" fill="#e74c3c" /> <!-- Red Liquid -->
+        <rect x="5" y="7" width="2" height="2" fill="#f1948a" /> <!-- Bubble -->
+        <rect x="9" y="10" width="1" height="1" fill="#f1948a" />
+        <rect x="5" y="14" width="6" height="1" fill="#922b21" />
+    };
+
+    private RenderFragment RenderMeat() => __builder =>
+    {
+        <rect x="3" y="4" width="8" height="7" fill="#c0392b" /> <!-- Meat chunk -->
+        <rect x="5" y="6" width="4" height="3" fill="#e74c3c" />
+        <rect x="5" y="7" width="2" height="1" fill="#ffffff" />
+        <rect x="10" y="8" width="4" height="3" fill="#ecf0f1" /> <!-- Bone -->
+        <rect x="13" y="7" width="2" height="2" fill="#ecf0f1" />
+        <rect x="13" y="10" width="2" height="2" fill="#ecf0f1" />
+    };
+}

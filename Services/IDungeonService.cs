@@ -1,0 +1,21 @@
+using App.Models;
+
+namespace App.Services;
+
+public interface IDungeonService
+{
+    event Action? OnCombatChange;
+    int CurrentFloor { get; }
+    Monster? CurrentMonster { get; }
+    List<string> CombatLogs { get; }
+    bool InCombat { get; }
+    bool IsVictory { get; }
+    bool IsDefeat { get; }
+
+    Task<bool> StartDungeonAsync();
+    Task PlayerAttackAsync();
+    Task PlayerDefendAsync();
+    Task<bool> PlayerUsePotionAsync();
+    Task FleeAsync();
+    Task NextFloorAsync();
+}

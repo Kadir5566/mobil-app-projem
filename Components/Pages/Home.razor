@@ -1,7 +1,132 @@
 @page "/"
+@inject IGameStateService GameState
+@implements IDisposable
 
-<div class="d-flex flex-column align-items-center justify-content-center" style="min-height: 75vh;">
-    <div class="d-flex align-items-center justify-content-center p-3">
-        <IdleSprite Scale="4" />
+<div class="container-fluid p-0">
+    <!-- Top Stats Panel -->
+    <PixelBox Class="mb-3">
+        <div class="row g-2">
+            <div class="col-6">
+                <PixelBar Title="CAN (HP)" Current="@GameState.CurrentCharacter.CurrentHp" Max="@GameState.CurrentCharacter.MaxHp" Color="var(--pixel-hp)" />
+            </div>
+            <div class="col-6">
+                <PixelBar Title="AÇLIK" Current="@GameState.CurrentCharacter.Hunger" Max="100" Color="var(--pixel-hunger)" />
+            </div>
+            <div class="col-6">
+                <PixelBar Title="ENERJİ" Current="@GameState.CurrentCharacter.Stamina" Max="100" Color="var(--pixel-stamina)" />
+            </div>
+            <div class="col-6">
+                <PixelBar Title="XP" Current="@GameState.CurrentCharacter.CurrentXp" Max="@GameState.CurrentCharacter.MaxXp" Color="var(--pixel-xp)" />
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top border-dark" style="font-family: var(--pixel-font); font-size: 8px;">
+            <span class="text-warning">⚔ GÜÇ: @GameState.TotalStrength</span>
+            <span class="text-info">🛡 DEFANS: @GameState.TotalDefense</span>
+            <span class="text-success">🍗 ERZAK: @GameState.CurrentCharacter.FoodCount</span>
+        </div>
+    </PixelBox>
+
+    <!-- Tamagotchi Camp Area -->
+    <PixelBox GoldBorder="true" Class="text-center py-4 mb-3 position-relative" Style="background: radial-gradient(circle at center, #1b2030 0%, #0d0f18 80%);">
+        <!-- Hero Speech Bubble -->
+        <div class="d-flex justify-content-center mb-2">
+            <div class="pixel-box py-1 px-3" style="background-color: #2c3e50; font-family: var(--pixel-font-secondary); font-size: 11px; max-width: 85%;">
+                @GetHeroDialogue()
+            </div>
+        </div>
+
+        <!-- Sprites Campfire & Hero Side-by-Side -->
+        <div class="d-flex align-items-end justify-content-center gap-4 my-3" style="min-height: 120px;">
+            <!-- Campfire -->
+            <div class="d-flex flex-column align-items-center">
+                <PixelSprite Sprite="campfire" Scale="4" Width="16" Height="16" />
+                <span style="font-family: var(--pixel-font); font-size: 7px; color: var(--pixel-hunger); margin-top: 4px;">Kamp Ateşi</span>
+            </div>
+
+            <!-- Hero -->
+            <div class="d-flex flex-column align-items-center">
+                <PixelSprite Sprite="hero" Animation="@GameState.HeroAnimationState" Scale="5" Width="16" Height="16" />
+                <span style="font-family: var(--pixel-font); font-size: 8px; color: var(--pixel-text); margin-top: 4px;">@GameState.CurrentCharacter.Name</span>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(_campFeedback))
+        {
+            <div class="badge bg-warning text-dark mt-2" style="font-family: var(--pixel-font); font-size: 8px;">
+                @_campFeedback
+            </div>
+        }
+    </PixelBox>
+
+    <!-- Camp Actions -->
+    <div class="row g-2">
+        <div class="col-6">
+            <PixelButton Variant="green" Class="w-100 py-3 d-flex flex-column align-items-center gap-1"
+                         Disabled="@(GameState.CurrentCharacter.FoodCount <= 0 || GameState.CurrentCharacter.Hunger >= 100)"
+                         OnClick="OnFeedClicked">
+                <span>🍗 BESLE</span>
+                <span style="font-size: 8px; opacity: 0.8;">+35 Açlık / +15 HP</span>
+            </PixelButton>
+        </div>
+        <div class="col-6">
+            <PixelButton Variant="blue" Class="w-100 py-3 d-flex flex-column align-items-center gap-1"
+                         Disabled="@(GameState.CurrentCharacter.Stamina >= 100 && GameState.CurrentCharacter.CurrentHp >= GameState.CurrentCharacter.MaxHp)"
+                         OnClick="OnRestClicked">
+                <span>🏕 DİNLEN</span>
+                <span style="font-size: 8px; opacity: 0.8;">+45 Enerji / +30 HP</span>
+            </PixelButton>
+        </div>
     </div>
 </div>
+
+@code {
+    private string? _campFeedback;
+
+    protected override void OnInitialized()
+    {
+        GameState.OnChange += StateHasChanged;
+    }
+
+    private async Task OnFeedClicked()
+    {
+        await GameState.FeedHeroAsync();
+        _campFeedback = "Nefis! Karakterin karnı doydu. (+35 Açlık, +15 Can)";
+        ClearFeedbackDelayed();
+    }
+
+    private async Task OnRestClicked()
+    {
+        await GameState.RestHeroAsync();
+        _campFeedback = "Ateş başında dinlendin. Enerjin yenilendi!";
+        ClearFeedbackDelayed();
+    }
+
+    private string GetHeroDialogue()
+    {
+        if (GameState.CurrentCharacter.Hunger < 30)
+            return "Karnım çok acıktı... Lütfen bana erzak ver!";
+        if (GameState.CurrentCharacter.CurrentHp < 35)
+            return "Yaralarım sızlıyor... Dinlenmem gerek.";
+        if (GameState.CurrentCharacter.Stamina < 20)
+            return "Çok yoruldum, kamp ateşinde uyusam iyi olur.";
+        if (GameState.CurrentCharacter.Level >= 5)
+            return "Kendimi çok güçlü hissediyorum! Zindana inelim!";
+        return "Kamp çok huzurlu. Görevleri tamamlayıp ganimet toplayalım!";
+    }
+
+    private void ClearFeedbackDelayed()
+    {
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(2500);
+            _campFeedback = null;
+            await InvokeAsync(StateHasChanged);
+        });
+    }
+
+    public void Dispose()
+    {
+        GameState.OnChange -= StateHasChanged;
+    }
+}

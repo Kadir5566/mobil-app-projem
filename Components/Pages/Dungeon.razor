@@ -1,0 +1,157 @@
+@page "/dungeon"
+@inject IDungeonService DungeonService
+@inject IGameStateService GameState
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<div class="container-fluid p-0">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3 class="m-0" style="font-size: 13px; color: var(--pixel-hp);">⚔ ZİNDAN (@DungeonService.CurrentFloor. KAT)</h3>
+        <span style="font-family: var(--pixel-font); font-size: 8px;" class="text-info">
+            ENERJİ: @GameState.CurrentCharacter.Stamina / 100
+        </span>
+    </div>
+
+    @if (!DungeonService.InCombat && !DungeonService.IsVictory && !DungeonService.IsDefeat)
+    {
+        <!-- Dungeon Lobby / Entrance -->
+        <PixelBox GoldBorder="true" Class="text-center py-4 mb-3">
+            <h4 style="font-family: var(--pixel-font); font-size: 11px; color: var(--pixel-gold);" class="mb-3">
+                KARA MAĞARALAR - @DungeonService.CurrentFloor. KAT
+            </h4>
+            <div class="d-flex justify-content-center gap-3 my-3">
+                <PixelSprite Sprite="slime" Scale="4" Width="16" Height="16" />
+                <PixelSprite Sprite="goblin" Scale="4" Width="16" Height="16" />
+                <PixelSprite Sprite="skeleton" Scale="4" Width="16" Height="16" />
+            </div>
+            <p style="font-family: var(--pixel-font-secondary); font-size: 12px; color: var(--pixel-text-muted);" class="mb-3 px-3">
+                Zindanın derinliklerinde canavarlar kol geziyor. Her kat daha tehlikeli ve daha çok altın içerir!
+            </p>
+
+            <div class="d-flex flex-column align-items-center gap-2">
+                <PixelButton Variant="red" Class="py-3 px-4 w-75"
+                             Disabled="@(GameState.CurrentCharacter.Stamina < 15 || GameState.CurrentCharacter.CurrentHp <= 0)"
+                             OnClick="OnStartDungeon">
+                    ⚔ ZİNDANA GİR (-15 Enerji)
+                </PixelButton>
+
+                @if (GameState.CurrentCharacter.Stamina < 15)
+                {
+                    <span class="text-warning small" style="font-family: var(--pixel-font); font-size: 8px;">
+                        Yetersiz enerji! Kamp ateşinde dinlen.
+                    </span>
+                }
+            </div>
+        </PixelBox>
+    }
+    else
+    {
+        <!-- Combat Arena -->
+        <PixelBox Class="mb-3 p-3 position-relative" Style="background: radial-gradient(circle at center, #231215 0%, #0d090a 90%);">
+            <!-- Combatants Display -->
+            <div class="row align-items-center text-center my-2">
+                <!-- Hero Side -->
+                <div class="col-5">
+                    <div class="mb-2">
+                        <PixelBar Title="@GameState.CurrentCharacter.Name" Current="@GameState.CurrentCharacter.CurrentHp" Max="@GameState.CurrentCharacter.MaxHp" Color="var(--pixel-hp)" />
+                    </div>
+                    <PixelSprite Sprite="hero" Animation="@GameState.HeroAnimationState" Scale="4" Width="16" Height="16" />
+                    <div style="font-family: var(--pixel-font); font-size: 7px; color: var(--pixel-gold);" class="mt-1">
+                        ⚔ @GameState.TotalStrength | 🛡 @GameState.TotalDefense
+                    </div>
+                </div>
+
+                <!-- VS Badge -->
+                <div class="col-2">
+                    <span style="font-family: var(--pixel-font); font-size: 14px; color: var(--pixel-gold);" class="fw-bold">VS</span>
+                </div>
+
+                <!-- Monster Side -->
+                <div class="col-5">
+                    @if (DungeonService.CurrentMonster != null)
+                    {
+                        <div class="mb-2">
+                            <PixelBar Title="@DungeonService.CurrentMonster.Name" Current="@DungeonService.CurrentMonster.CurrentHp" Max="@DungeonService.CurrentMonster.MaxHp" Color="#9b59b6" />
+                        </div>
+                        <PixelSprite Sprite="@DungeonService.CurrentMonster.SpriteKey" Animation="idle" Scale="4" Width="16" Height="16" />
+                        <div style="font-family: var(--pixel-font); font-size: 7px; color: #e74c3c;" class="mt-1">
+                            ⚔ @DungeonService.CurrentMonster.Attack | 🛡 @DungeonService.CurrentMonster.Defense
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Victory / Defeat Overlays -->
+            @if (DungeonService.IsVictory)
+            {
+                <div class="alert alert-warning text-center mt-3 p-2" style="font-family: var(--pixel-font); font-size: 9px; background-color: rgba(241, 196, 15, 0.2); border: 2px solid var(--pixel-gold);">
+                    <div class="text-warning fw-bold mb-2">★ KAT TEMİZLENDİ! ZAFER ★</div>
+                    <div class="d-flex justify-content-center gap-2">
+                        <PixelButton Variant="green" Class="py-2" OnClick="OnNextFloor">SONRAKİ KAT (Kat @(DungeonService.CurrentFloor + 1))</PixelButton>
+                        <PixelButton Variant="blue" Class="py-2" OnClick="OnFlee">KAMPA DÖN</PixelButton>
+                    </div>
+                </div>
+            }
+            else if (DungeonService.IsDefeat)
+            {
+                <div class="alert alert-danger text-center mt-3 p-2" style="font-family: var(--pixel-font); font-size: 9px; background-color: rgba(231, 76, 60, 0.2); border: 2px solid var(--pixel-hp);">
+                    <div class="text-danger fw-bold mb-2">☠ YENİLGİ! YARALANDIN ☠</div>
+                    <PixelButton Variant="blue" Class="py-2 w-75" OnClick="OnFlee">KAMPA DÖN</PixelButton>
+                </div>
+            }
+            else
+            {
+                <!-- Action Controls -->
+                <div class="row g-2 mt-3 pt-2 border-top border-dark">
+                    <div class="col-6">
+                        <PixelButton Variant="red" Class="w-100 py-2" OnClick="OnAttack">⚔ SALDIR</PixelButton>
+                    </div>
+                    <div class="col-6">
+                        <PixelButton Variant="blue" Class="w-100 py-2" OnClick="OnDefend">🛡 SAVUN</PixelButton>
+                    </div>
+                    <div class="col-6">
+                        <PixelButton Variant="green" Class="w-100 py-2" OnClick="OnUsePotion">🧪 İKSİR İÇ</PixelButton>
+                    </div>
+                    <div class="col-6">
+                        <PixelButton Variant="gold" Class="w-100 py-2" OnClick="OnFlee">🏃 KAÇ</PixelButton>
+                    </div>
+                </div>
+            }
+        </PixelBox>
+
+        <!-- Combat Log Terminal -->
+        <PixelBox Class="p-2" Style="background-color: #0b0c10;">
+            <div style="font-family: var(--pixel-font); font-size: 8px; color: var(--pixel-gold);" class="mb-1">
+                SAVAŞ GÜNLÜĞÜ:
+            </div>
+            <div style="max-height: 120px; overflow-y: auto; font-family: var(--pixel-font-secondary); font-size: 11px; line-height: 1.4;">
+                @foreach (var log in DungeonService.CombatLogs)
+                {
+                    <div class="text-light opacity-90">@log</div>
+                }
+            </div>
+        </PixelBox>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        DungeonService.OnCombatChange += StateHasChanged;
+        GameState.OnChange += StateHasChanged;
+    }
+
+    private async Task OnStartDungeon() => await DungeonService.StartDungeonAsync();
+    private async Task OnAttack() => await DungeonService.PlayerAttackAsync();
+    private async Task OnDefend() => await DungeonService.PlayerDefendAsync();
+    private async Task OnUsePotion() => await DungeonService.PlayerUsePotionAsync();
+    private async Task OnFlee() => await DungeonService.FleeAsync();
+    private async Task OnNextFloor() => await DungeonService.NextFloorAsync();
+
+    public void Dispose()
+    {
+        DungeonService.OnCombatChange -= StateHasChanged;
+        GameState.OnChange -= StateHasChanged;
+    }
+}

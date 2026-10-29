@@ -1,0 +1,12 @@
+@namespace App.Components.PixelWidgets
+
+<div class="pixel-box @(GoldBorder ? "pixel-box-gold" : "") @Class" style="@Style">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool GoldBorder { get; set; } = false;
+    [Parameter] public string Class { get; set; } = "";
+    [Parameter] public string Style { get; set; } = "";
+}
