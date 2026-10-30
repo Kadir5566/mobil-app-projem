@@ -59,7 +59,7 @@
     padding: 8px 10px 16px 10px;
 }
 
-/* Bottom Retro Arcade Push-Button Bar */
+/* Bottom Retro Arcade Nav Bar */
 .retro-bottom-nav {
     flex-shrink: 0;
     width: 100%;
@@ -98,6 +98,10 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+.retro-tab * {
+    pointer-events: none;
+}
+
 .retro-tab:active {
     box-shadow: 
         inset -1px -1px 0px rgba(255, 255, 255, 0.1),
@@ -108,26 +112,26 @@
 .tab-icon {
     font-size: 18px;
     margin-bottom: 3px;
-    pointer-events: none;
     line-height: 1;
 }
 
 .tab-text {
-    pointer-events: none;
     letter-spacing: 0.5px;
     white-space: nowrap;
 }
 
+::deep .retro-tab.active,
 .retro-tab.active {
-    background: linear-gradient(180deg, #2c2411 0%, #1a1608 100%);
-    border-color: var(--pixel-gold);
-    color: var(--pixel-gold);
+    background: linear-gradient(180deg, #2c2411 0%, #1a1608 100%) !important;
+    border-color: var(--pixel-gold) !important;
+    color: var(--pixel-gold) !important;
     box-shadow: 
         inset 2px 2px 0px rgba(241, 196, 15, 0.35),
         inset -1px -1px 0px rgba(0, 0, 0, 0.7),
-        0 0 6px rgba(241, 196, 15, 0.3);
+        0 0 6px rgba(241, 196, 15, 0.3) !important;
 }
 
+::deep .retro-tab.active .tab-text,
 .retro-tab.active .tab-text {
     text-shadow: 0 0 4px rgba(241, 196, 15, 0.5);
 }

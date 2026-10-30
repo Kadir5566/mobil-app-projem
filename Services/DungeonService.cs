@@ -34,6 +34,20 @@ public class DungeonService : IDungeonService
         NotifyCombatChange();
     }
 
+    public async Task<int> GetBombCountAsync()
+    {
+        var items = await _databaseService.GetItemsAsync();
+        var bomb = items.FirstOrDefault(i => i.Type == ItemType.Bomb && i.IsPurchased);
+        return bomb != null ? Math.Max(0, bomb.Quantity) : 0;
+    }
+
+    public async Task<int> GetPotionCountAsync()
+    {
+        var items = await _databaseService.GetItemsAsync();
+        var potion = items.FirstOrDefault(i => i.Type == ItemType.Potion && i.IsPurchased);
+        return potion != null ? Math.Max(0, potion.Quantity) : 0;
+    }
+
     public async Task<bool> StartExpeditionAsync()
     {
         var hero = _gameStateService.CurrentCharacter;
@@ -85,13 +99,28 @@ public class DungeonService : IDungeonService
                 // %20 ihtimalle Can İksiri
                 if (Random.Shared.Next(100) < 20)
                 {
-                    var items = await _databaseService.GetInventoryItemsAsync();
+                    var items = await _databaseService.GetItemsAsync();
                     var potion = items.FirstOrDefault(i => i.Type == ItemType.Potion);
                     if (potion != null)
                     {
+                        potion.Quantity++;
                         potion.IsPurchased = true;
-                        await _databaseService.UpdateInventoryItemAsync(potion);
+                        await _databaseService.UpdateItemAsync(potion);
                         bonusItems.Add("1 Can İksiri");
+                    }
+                }
+
+                // %15 ihtimalle Siyah Bomba ganimeti
+                if (Random.Shared.Next(100) < 15)
+                {
+                    var items = await _databaseService.GetItemsAsync();
+                    var bomb = items.FirstOrDefault(i => i.Type == ItemType.Bomb);
+                    if (bomb != null)
+                    {
+                        bomb.Quantity++;
+                        bomb.IsPurchased = true;
+                        await _databaseService.UpdateItemAsync(bomb);
+                        bonusItems.Add("1 Siyah Bomba 💣");
                     }
                 }
 
@@ -195,7 +224,18 @@ public class DungeonService : IDungeonService
         var heroDamage = Math.Max(1, baseDmg + variance);
 
         CurrentMonster.CurrentHp = Math.Max(0, CurrentMonster.CurrentHp - heroDamage);
-        AddLog($"Kılıcını savurdun! {CurrentMonster.Name} canavarına {heroDamage} hasar verdin.");
+
+        // Alev Kılıcı Kuşanılmış mı kontrolü
+        var items = await _databaseService.GetItemsAsync();
+        var hasFlameSword = items.Any(i => i.Name == "Alev Kılıcı" && i.IsEquipped);
+        if (hasFlameSword)
+        {
+            AddLog($"🔥 ALEV KILICI parıldadı! Alev saçarak {CurrentMonster.Name} canavarına {heroDamage} dev hasar verdin!");
+        }
+        else
+        {
+            AddLog($"Kılıcını savurdun! {CurrentMonster.Name} canavarına {heroDamage} hasar verdin.");
+        }
 
         // Canavar öldü mü?
         if (CurrentMonster.CurrentHp <= 0)
@@ -235,8 +275,8 @@ public class DungeonService : IDungeonService
     {
         if (!InCombat || IsVictory || IsDefeat) return false;
 
-        var items = await _databaseService.GetInventoryItemsAsync();
-        var potion = items.FirstOrDefault(i => i.Type == ItemType.Potion && i.IsPurchased);
+        var items = await _databaseService.GetItemsAsync();
+        var potion = items.FirstOrDefault(i => i.Type == ItemType.Potion && i.IsPurchased && i.Quantity > 0);
         if (potion == null)
         {
             AddLog("Çantanda Can İksiri yok!");
@@ -245,12 +285,69 @@ public class DungeonService : IDungeonService
         }
 
         // İksiri tüket
-        potion.IsPurchased = false;
-        await _databaseService.UpdateInventoryItemAsync(potion);
+        potion.Quantity--;
+        if (potion.Quantity <= 0)
+        {
+            potion.IsPurchased = false;
+        }
+        await _databaseService.UpdateItemAsync(potion);
         await _gameStateService.HealHeroAsync(potion.HealAmount > 0 ? potion.HealAmount : 50);
-        AddLog($"Can İksiri içtin! +{potion.HealAmount} Can yenilendi.");
+        AddLog($"🧪 Can İksiri içtin! +{potion.HealAmount} Can yenilendi. (Kalan: {potion.Quantity})");
 
         await MonsterCounterAttackAsync(defenseModifier: 0.8);
+        return true;
+    }
+
+    public async Task<bool> PlayerUseBombAsync()
+    {
+        if (!InCombat || CurrentMonster == null || IsVictory || IsDefeat) return false;
+
+        var items = await _databaseService.GetItemsAsync();
+        var bomb = items.FirstOrDefault(i => i.Type == ItemType.Bomb && i.IsPurchased && i.Quantity > 0);
+        if (bomb == null)
+        {
+            AddLog("Çantanda Siyah Bomba kalmadı!");
+            NotifyCombatChange();
+            return false;
+        }
+
+        // Bombayı tüket
+        bomb.Quantity--;
+        if (bomb.Quantity <= 0)
+        {
+            bomb.IsPurchased = false;
+        }
+        await _databaseService.UpdateItemAsync(bomb);
+
+        var bombDamage = bomb.DamageAmount > 0 ? bomb.DamageAmount : 85;
+        var variance = Random.Shared.Next(-5, 6);
+        var finalDamage = Math.Max(10, bombDamage + variance);
+
+        await _gameStateService.TriggerHeroAnimationAsync("attack", 500);
+        CurrentMonster.CurrentHp = Math.Max(0, CurrentMonster.CurrentHp - finalDamage);
+        AddLog($"💣 BOOOOM! Siyah Bombayı fırlattın! {CurrentMonster.Name} canavarına {finalDamage} BÜYÜK PATLAMA HASARI verdin!");
+
+        // Canavar öldü mü?
+        if (CurrentMonster.CurrentHp <= 0)
+        {
+            InCombat = false;
+            IsVictory = true;
+            AddLog($"★ ZAFER! {CurrentMonster.Name} patlamayla havaya uçuruldu!");
+            AddLog($"+{CurrentMonster.RewardXp} XP ve +{CurrentMonster.RewardGold} Altın kazandın.");
+            await _gameStateService.AddRewardsAsync(CurrentMonster.RewardXp, CurrentMonster.RewardGold, 0);
+
+            if (Random.Shared.Next(100) < 35)
+            {
+                AddLog("Canavardan taze et (Erzak) düştü!");
+                await _gameStateService.AddRewardsAsync(0, 0, 1);
+            }
+
+            NotifyCombatChange();
+            return true;
+        }
+
+        // Canavar hayatta kaldıysa karşı saldırı
+        await MonsterCounterAttackAsync(defenseModifier: 0.9);
         return true;
     }
 
@@ -268,7 +365,7 @@ public class DungeonService : IDungeonService
             InCombat = false;
             IsDefeat = true;
             _gameStateService.CurrentCharacter.CurrentHp = 1; // Baygın kampa dönüş
-            await _databaseService.SaveCharacterAsync(_gameStateService.CurrentCharacter);
+            await _databaseService.SavePlayerStatsAsync(_gameStateService.CurrentCharacter);
             AddLog("☠ YENİLGİ! Ağır yaralandın ve kampa geri çekildin.");
         }
 

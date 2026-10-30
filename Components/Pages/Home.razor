@@ -17,7 +17,7 @@
                 <PixelBar Title="ENERJİ" Current="@GameState.CurrentCharacter.Stamina" Max="100" Color="var(--pixel-stamina)" />
             </div>
             <div class="col-6">
-                <PixelBar Title="XP" Current="@GameState.CurrentCharacter.CurrentXp" Max="@GameState.CurrentCharacter.MaxXp" Color="var(--pixel-xp)" />
+                <PixelBar Title="@($"XP ({GameState.CurrentXp}/{GameState.RequiredXp})")" Current="@GameState.CurrentXp" Max="@GameState.RequiredXp" Color="var(--pixel-xp)" />
             </div>
         </div>
 

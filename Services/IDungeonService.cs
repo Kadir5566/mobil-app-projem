@@ -15,10 +15,13 @@ public interface IDungeonService
     string? ExpeditionStatus { get; }
     string? ExpeditionResult { get; }
 
+    Task<int> GetBombCountAsync();
+    Task<int> GetPotionCountAsync();
     Task<bool> StartDungeonAsync();
     Task PlayerAttackAsync();
     Task PlayerDefendAsync();
     Task<bool> PlayerUsePotionAsync();
+    Task<bool> PlayerUseBombAsync();
     Task FleeAsync();
     Task NextFloorAsync();
     Task<bool> StartExpeditionAsync();

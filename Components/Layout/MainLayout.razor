@@ -7,17 +7,17 @@
     <!-- Top Retro Stats Header -->
     <header class="retro-header px-3 py-2 d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center gap-2">
-            <span class="badge-level">LV.@GameState.CurrentCharacter.Level</span>
-            <span class="hero-name">@GameState.CurrentCharacter.Name</span>
+            <span class="badge-level">LV.@(GameState?.CurrentCharacter?.Level ?? 1)</span>
+            <span class="hero-name">@(GameState?.CurrentCharacter?.Name ?? "Piksel Şövalye")</span>
         </div>
         <div class="d-flex align-items-center gap-2">
             <div class="d-flex align-items-center gap-1 stat-badge stat-gold" title="Altın">
                 <PixelSprite Sprite="sword" Scale="1" Width="16" Height="16" />
-                <span>@GameState.CurrentCharacter.Gold G</span>
+                <span>@(GameState?.CurrentCharacter?.Gold ?? 0) G</span>
             </div>
             <div class="d-flex align-items-center gap-1 stat-badge stat-food" title="Erzak">
                 <PixelSprite Sprite="meat" Scale="1" Width="16" Height="16" />
-                <span>@GameState.CurrentCharacter.FoodCount</span>
+                <span>@(GameState?.CurrentCharacter?.FoodCount ?? 0)</span>
             </div>
         </div>
     </header>
@@ -29,48 +29,82 @@
 
     <!-- Bottom Retro Mobile Navigation Bar -->
     <nav class="retro-bottom-nav">
-        <button type="button" class="retro-tab @(IsActive("/") ? "active" : "")" @onclick='() => NavigateTo("/")'>
+        <NavLink class="retro-tab" href="" Match="NavLinkMatch.All">
             <span class="tab-icon">🏕</span>
             <span class="tab-text">KAMP</span>
-        </button>
-        <button type="button" class="retro-tab @(IsActive("/quests") ? "active" : "")" @onclick='() => NavigateTo("/quests")'>
+        </NavLink>
+        <NavLink class="retro-tab" href="quests">
             <span class="tab-icon">📜</span>
             <span class="tab-text">GÖREVLER</span>
-        </button>
-        <button type="button" class="retro-tab @(IsActive("/dungeon") ? "active" : "")" @onclick='() => NavigateTo("/dungeon")'>
+        </NavLink>
+        <NavLink class="retro-tab" href="dungeon">
             <span class="tab-icon">⚔</span>
             <span class="tab-text">ZİNDAN</span>
-        </button>
-        <button type="button" class="retro-tab @(IsActive("/shop") ? "active" : "")" @onclick='() => NavigateTo("/shop")'>
+        </NavLink>
+        <NavLink class="retro-tab" href="shop">
             <span class="tab-icon">🛡</span>
             <span class="tab-text">DEMİRCİ</span>
-        </button>
+        </NavLink>
     </nav>
+
+    <!-- Level-Up Celebration Modal Overlay -->
+    @if (GameState?.ShowLevelUpCelebration == true)
+    {
+        <div class="level-up-modal-backdrop">
+            <div class="level-up-modal pixel-box-gold text-center p-3">
+                <div class="level-up-sparkles">★ ✦ ★ ✦ ★</div>
+                <h2 class="level-up-title mb-1">★ LEVEL UP! ★</h2>
+                <div class="level-up-subtitle mb-3">
+                    TEBRİKLER! SEVİYE @(GameState?.LastLeveledUpTo ?? 1) OLDUN!
+                </div>
+
+                <div class="d-flex justify-content-center my-3">
+                    <PixelSprite Sprite="hero" Animation="eat" Scale="5" Width="16" Height="16" />
+                </div>
+
+                <div class="pixel-box p-2 mb-3 text-start" style="background-color: #12141d; font-family: var(--pixel-font); font-size: 8px; line-height: 1.6;">
+                    <div class="text-success mb-1">❤️ CAN TAMAMEN YENİLENDİ!</div>
+                    <div class="text-warning mb-1">📈 MAKSİMUM CAN: +20 HP</div>
+                    <div class="text-danger mb-1">⚔ TEMEL GÜÇ: +4 STR</div>
+                    <div class="text-info mb-1">🛡 TEMEL DEFANS: +3 DEF</div>
+                    <div class="text-secondary">✨ SONRAKİ SEVİYE: @(GameState.RequiredXp) XP</div>
+                </div>
+
+                <PixelButton Variant="gold" Class="py-3 px-4 w-100" OnClick="() => GameState.DismissLevelUpCelebration()">
+                    ★ HARİKA! DEVAM ET ★
+                </PixelButton>
+            </div>
+        </div>
+    }
 </div>
 
 @code {
     protected override async Task OnInitializedAsync()
     {
-        GameState.OnChange += OnStateChanged;
-        Navigation.LocationChanged += OnLocationChanged;
-        await GameState.InitializeAsync();
+        try
+        {
+            if (GameState != null)
+            {
+                GameState.OnChange += OnStateChanged;
+            }
+            if (Navigation != null)
+            {
+                Navigation.LocationChanged += OnLocationChanged;
+            }
+            if (GameState != null)
+            {
+                await GameState.InitializeAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[MainLayout.OnInitializedAsync Error] {ex}");
+        }
     }
 
     private void OnStateChanged() => InvokeAsync(StateHasChanged);
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
-
-    private void NavigateTo(string path)
-    {
-        Navigation.NavigateTo(path);
-    }
-
-    private bool IsActive(string path)
-    {
-        var relative = Navigation.ToBaseRelativePath(Navigation.Uri).Trim('/');
-        var target = path.Trim('/');
-        return string.Equals(relative, target, StringComparison.OrdinalIgnoreCase);
-    }
 
     public void Dispose()
     {
