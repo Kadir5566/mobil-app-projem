@@ -168,12 +168,29 @@ public class GameStateService : IGameStateService
         NotifyStateChanged();
     }
 
-    public Task RefreshStatsAsync()
+    public async Task RefreshStatsAsync()
     {
-        TotalStrength = CurrentCharacter.BaseStrength;
-        TotalDefense = CurrentCharacter.BaseDefense;
-        NotifyStateChanged();
-        return Task.CompletedTask;
+        try
+        {
+            var items = await _databaseService.GetGameItemsAsync();
+            var equippedWeapon = items.FirstOrDefault(i => i.Category == ItemCategory.Weapon && i.IsEquipped);
+            var equippedArmor = items.FirstOrDefault(i => i.Category == ItemCategory.Armor && i.IsEquipped);
+
+            var bonusStr = equippedWeapon?.BonusStrength ?? 0;
+            var bonusDef = equippedArmor?.BonusDefense ?? 0;
+
+            TotalStrength = CurrentCharacter.BaseStrength + bonusStr;
+            TotalDefense = CurrentCharacter.BaseDefense + bonusDef;
+        }
+        catch
+        {
+            TotalStrength = CurrentCharacter.BaseStrength;
+            TotalDefense = CurrentCharacter.BaseDefense;
+        }
+        finally
+        {
+            NotifyStateChanged();
+        }
     }
 
     public async Task TriggerHeroAnimationAsync(string animation, int durationMs = 800)

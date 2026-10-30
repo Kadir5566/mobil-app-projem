@@ -11,4 +11,8 @@ public interface IDatabaseService
     Task AddQuestAsync(QuestItem quest);
     Task UpdateQuestAsync(QuestItem quest);
     Task DeleteQuestAsync(int id);
+
+    // Eşyalar & Demirci
+    Task<List<GameItem>> GetGameItemsAsync();
+    Task SaveGameItemAsync(GameItem item);
 }

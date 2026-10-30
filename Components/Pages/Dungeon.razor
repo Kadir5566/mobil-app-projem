@@ -72,6 +72,12 @@
                 <PixelSprite Sprite="skeleton" Scale="3" Width="16" Height="16" />
             </div>
 
+            <!-- Consumables Quick Summary -->
+            <div class="d-flex justify-content-center gap-3 mb-2" style="font-family: var(--pixel-font); font-size: 8px;">
+                <span class="badge bg-danger">💣 BOMBA: @_bombCount</span>
+                <span class="badge bg-success">🧪 İKSİR: @_potionCount</span>
+            </div>
+
             <p style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);" class="mb-3 px-2">
                 Zindanın derinliklerinde canavarlar kol geziyor. Karakterini keşfe göndererek veya manuel savaşarak ganimet ve XP topla!
             </p>
@@ -168,10 +174,20 @@
                 <!-- Action Controls -->
                 <div class="row g-2 mt-3 pt-2 border-top border-dark">
                     <div class="col-6">
-                        <PixelButton Variant="red" Class="w-100 py-3" OnClick="OnAttack">⚔ SALDIR</PixelButton>
+                        <PixelButton Variant="red" Class="w-100 py-2" OnClick="OnAttack">⚔ SALDIR</PixelButton>
                     </div>
                     <div class="col-6">
-                        <PixelButton Variant="blue" Class="w-100 py-3" OnClick="OnDefend">🛡 SAVUN</PixelButton>
+                        <PixelButton Variant="blue" Class="w-100 py-2" OnClick="OnDefend">🛡 SAVUN</PixelButton>
+                    </div>
+                    <div class="col-6">
+                        <PixelButton Variant="gold" Class="w-100 py-2" Disabled="@(_bombCount <= 0)" OnClick="OnUseBomb">
+                            💣 BOMBA (@_bombCount)
+                        </PixelButton>
+                    </div>
+                    <div class="col-6">
+                        <PixelButton Variant="green" Class="w-100 py-2" Disabled="@(_potionCount <= 0)" OnClick="OnUsePotion">
+                            🧪 İKSİR (@_potionCount)
+                        </PixelButton>
                     </div>
                     <div class="col-12 mt-1">
                         <PixelButton Variant="default" Class="w-100 py-2" OnClick="OnFlee">🏃 KAMPA KAÇ</PixelButton>
@@ -196,24 +212,68 @@
 </div>
 
 @code {
+    private int _bombCount = 0;
+    private int _potionCount = 0;
+
     protected override async Task OnInitializedAsync()
     {
         DungeonService.OnCombatChange += OnCombatUpdated;
         GameState.OnChange += OnCombatUpdated;
-        await Task.CompletedTask;
+        await RefreshConsumablesAsync();
     }
 
     private async void OnCombatUpdated()
     {
+        await RefreshConsumablesAsync();
         await InvokeAsync(StateHasChanged);
     }
 
+    private async Task RefreshConsumablesAsync()
+    {
+        try
+        {
+            _bombCount = await DungeonService.GetBombCountAsync();
+            _potionCount = await DungeonService.GetPotionCountAsync();
+        }
+        catch
+        {
+            _bombCount = 0;
+            _potionCount = 0;
+        }
+    }
+
     private async Task OnStartExpedition() => await DungeonService.StartExpeditionAsync();
-    private async Task OnStartDungeon() => await DungeonService.StartDungeonAsync();
-    private async Task OnAttack() => await DungeonService.PlayerAttackAsync();
-    private async Task OnDefend() => await DungeonService.PlayerDefendAsync();
+    private async Task OnStartDungeon()
+    {
+        await DungeonService.StartDungeonAsync();
+        await RefreshConsumablesAsync();
+    }
+    private async Task OnAttack()
+    {
+        await DungeonService.PlayerAttackAsync();
+        await RefreshConsumablesAsync();
+    }
+    private async Task OnDefend()
+    {
+        await DungeonService.PlayerDefendAsync();
+        await RefreshConsumablesAsync();
+    }
+    private async Task OnUsePotion()
+    {
+        await DungeonService.PlayerUsePotionAsync();
+        await RefreshConsumablesAsync();
+    }
+    private async Task OnUseBomb()
+    {
+        await DungeonService.PlayerUseBombAsync();
+        await RefreshConsumablesAsync();
+    }
     private async Task OnFlee() => await DungeonService.FleeAsync();
-    private async Task OnNextFloor() => await DungeonService.NextFloorAsync();
+    private async Task OnNextFloor()
+    {
+        await DungeonService.NextFloorAsync();
+        await RefreshConsumablesAsync();
+    }
 
     public void Dispose()
     {

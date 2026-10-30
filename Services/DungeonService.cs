@@ -6,6 +6,7 @@ public class DungeonService : IDungeonService
 {
     private readonly IGameStateService _gameStateService;
     private readonly IDatabaseService _databaseService;
+    private readonly IItemService _itemService;
 
     public event Action? OnCombatChange;
 
@@ -21,10 +22,11 @@ public class DungeonService : IDungeonService
     public string? ExpeditionStatus { get; private set; }
     public string? ExpeditionResult { get; private set; }
 
-    public DungeonService(IGameStateService gameStateService, IDatabaseService databaseService)
+    public DungeonService(IGameStateService gameStateService, IDatabaseService databaseService, IItemService itemService)
     {
         _gameStateService = gameStateService;
         _databaseService = databaseService;
+        _itemService = itemService;
     }
 
     public void ResetExpeditionResult()
@@ -34,8 +36,8 @@ public class DungeonService : IDungeonService
         NotifyCombatChange();
     }
 
-    public Task<int> GetBombCountAsync() => Task.FromResult(0);
-    public Task<int> GetPotionCountAsync() => Task.FromResult(0);
+    public Task<int> GetBombCountAsync() => _itemService.GetBombCountAsync();
+    public Task<int> GetPotionCountAsync() => _itemService.GetPotionCountAsync();
 
     public async Task<bool> StartExpeditionAsync()
     {
@@ -187,16 +189,45 @@ public class DungeonService : IDungeonService
         await MonsterTurnAsync(playerDefending: true);
     }
 
-    public Task<bool> PlayerUsePotionAsync()
+    public async Task<bool> PlayerUsePotionAsync()
     {
-        AddLog("Şu an çantanda iksir bulunmuyor.");
-        return Task.FromResult(false);
+        if (!InCombat || CurrentMonster == null || IsVictory || IsDefeat) return false;
+
+        var used = await _itemService.ConsumePotionAsync();
+        if (!used)
+        {
+            AddLog("Çantanda Can İksiri kalmadı!");
+            return false;
+        }
+
+        AddLog("🧪 Şifalı Can İksiri içtin! +50 Can yenilendi.");
+        await MonsterTurnAsync();
+        return true;
     }
 
-    public Task<bool> PlayerUseBombAsync()
+    public async Task<bool> PlayerUseBombAsync()
     {
-        AddLog("Şu an çantanda bomba bulunmuyor.");
-        return Task.FromResult(false);
+        if (!InCombat || CurrentMonster == null || IsVictory || IsDefeat) return false;
+
+        var used = await _itemService.ConsumeBombAsync();
+        if (!used)
+        {
+            AddLog("Çantanda Siyah Bomba kalmadı!");
+            return false;
+        }
+
+        var bombDmg = 85 + Random.Shared.Next(-5, 6);
+        CurrentMonster.CurrentHp = Math.Max(0, CurrentMonster.CurrentHp - bombDmg);
+        AddLog($"💣 BOOOOM! Siyah Bombayı fırlattın! {CurrentMonster.Name} canavarına {bombDmg} BÜYÜK PATLAMA HASARI!");
+
+        if (CurrentMonster.CurrentHp <= 0)
+        {
+            await HandleVictoryAsync();
+            return true;
+        }
+
+        await MonsterTurnAsync();
+        return true;
     }
 
     private async Task MonsterTurnAsync(bool playerDefending = false)

@@ -24,8 +24,9 @@ public class DatabaseService : IDatabaseService
             // Tabloları oluştur
             await conn.CreateTableAsync<Character>();
             await conn.CreateTableAsync<QuestItem>();
+            await conn.CreateTableAsync<GameItem>();
 
-            // Karakter Kontrolü ve Tohumlama
+            // 1. Karakter Kontrolü ve Tohumlama
             Character? character = null;
             try
             {
@@ -57,7 +58,7 @@ public class DatabaseService : IDatabaseService
                 await conn.InsertAsync(defaultChar);
             }
 
-            // Görevler Kontrolü ve Tohumlama
+            // 2. Görevler Kontrolü ve Tohumlama
             int questCount = 0;
             try
             {
@@ -76,6 +77,26 @@ public class DatabaseService : IDatabaseService
                     new() { Title = "1 Saat Yürüyüş / Egzersiz Yap", Description = "Fiziksel zindeliğini koru.", Difficulty = QuestDifficulty.Hard, IsCompleted = false }
                 };
                 await conn.InsertAllAsync(sampleQuests);
+            }
+
+            // 3. GameItems Kontrolü ve Tohumlama
+            int itemsCount = 0;
+            try
+            {
+                itemsCount = await conn.Table<GameItem>().CountAsync();
+            }
+            catch
+            {
+            }
+
+            if (itemsCount == 0)
+            {
+                var defaultCatalog = GameItemCatalog.GetDefaults();
+                foreach (var item in defaultCatalog)
+                {
+                    item.Id = 0; // SQLite AutoIncrement sıradaki ID'yi atasın
+                    await conn.InsertAsync(item);
+                }
             }
 
             _db = conn;
@@ -205,6 +226,51 @@ public class DatabaseService : IDatabaseService
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[DeleteQuestAsync Error] {ex}");
+        }
+    }
+
+    public async Task<List<GameItem>> GetGameItemsAsync()
+    {
+        try
+        {
+            await InitAsync();
+            if (_db != null)
+            {
+                var list = await _db.Table<GameItem>().ToListAsync();
+                if (list != null && list.Count > 0)
+                {
+                    foreach (var item in list)
+                    {
+                        item.Name ??= "Eşya";
+                        item.Description ??= "";
+                        item.IconKey ??= "sword";
+                    }
+                    return list;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[GetGameItemsAsync Error] {ex}");
+        }
+
+        // Hata durumunda in-memory katalog döndürülür
+        return GameItemCatalog.GetDefaults();
+    }
+
+    public async Task SaveGameItemAsync(GameItem item)
+    {
+        try
+        {
+            await InitAsync();
+            if (_db != null && item != null)
+            {
+                await _db.InsertOrReplaceAsync(item);
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[SaveGameItemAsync Error] {ex}");
         }
     }
 }
