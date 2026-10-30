@@ -140,7 +140,7 @@ public class ItemService : IItemService
             }
             else
             {
-                // Aynı kategorideki diğer kuşanılmış eşyayı çıkar (Tek kılıç, tek zırh kuralı)
+                // Unequip any other equipped item in the same category (one weapon, one armor rule)
                 var sameCategoryEquipped = items.FirstOrDefault(i => i.Category == item.Category && i.IsEquipped && i.Id != item.Id);
                 if (sameCategoryEquipped != null)
                 {

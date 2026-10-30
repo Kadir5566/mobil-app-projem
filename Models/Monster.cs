@@ -2,7 +2,7 @@ namespace App.Models;
 
 public class Monster
 {
-    public string Name { get; set; } = "Yeşil Balçık";
+    public string Name { get; set; } = "Green Slime";
     public int Level { get; set; } = 1;
     public int CurrentHp { get; set; } = 35;
     public int MaxHp { get; set; } = 35;

@@ -42,7 +42,7 @@ public class QuestService : IQuestService
 
         await _databaseService.UpdateQuestAsync(quest);
 
-        // Ödülleri karaktere ekle ve kutlama animasyonu tetikle
+        // Add rewards to character and trigger celebration animation
         await _gameStateService.AddRewardsAsync(quest.RewardXp, quest.RewardGold, quest.RewardFood);
         await _gameStateService.TriggerHeroAnimationAsync("eat", 1000);
     }

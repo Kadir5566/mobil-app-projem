@@ -6,28 +6,28 @@
 <div class="container-fluid p-0">
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="m-0" style="font-size: 13px; color: var(--pixel-gold);">📜 GÖREV PANOSU</h3>
+        <h3 class="m-0" style="font-size: 13px; color: var(--pixel-gold);">📜 QUEST BOARD</h3>
         <span style="font-family: var(--pixel-font); font-size: 8px; color: var(--pixel-text-muted);">
-            @_quests.Count(q => !q.IsCompleted) Aktif Hedef
+            @_quests.Count(q => !q.IsCompleted) Active Goals
         </span>
     </div>
 
     <!-- Add New Quest Form -->
     <PixelBox Class="mb-3">
         <div class="mb-2">
-            <label style="font-family: var(--pixel-font); font-size: 8px;" class="mb-1 d-block text-warning">YENİ GERÇEK HAYAT GÖREVİ</label>
+            <label style="font-family: var(--pixel-font); font-size: 8px;" class="mb-1 d-block text-warning">NEW REAL-LIFE QUEST</label>
             <input type="text" class="form-control" style="background-color: #0b0c10; color: #fff; border: 2px solid #000; font-family: var(--pixel-font-secondary); font-size: 12px;"
-                   placeholder="Örn: 20 sayfa kitap oku..." @bind="_newTitle" />
+                   placeholder="e.g. Read 20 pages of a book..." @bind="_newTitle" />
         </div>
         <div class="d-flex justify-content-between align-items-center gap-2">
             <select class="form-select py-1" style="background-color: #0b0c10; color: #fff; border: 2px solid #000; font-family: var(--pixel-font); font-size: 9px; width: 60%;"
                     @bind="_newDifficulty">
-                <option value="@QuestDifficulty.Easy">Kolay (+30XP, +20G, +1Et)</option>
-                <option value="@QuestDifficulty.Medium">Orta (+75XP, +50G, +2Et)</option>
-                <option value="@QuestDifficulty.Hard">Zor (+180XP, +120G, +4Et)</option>
+                <option value="@QuestDifficulty.Easy">Easy (+30XP, +20G, +1Food)</option>
+                <option value="@QuestDifficulty.Medium">Medium (+75XP, +50G, +2Food)</option>
+                <option value="@QuestDifficulty.Hard">Hard (+180XP, +120G, +4Food)</option>
             </select>
             <PixelButton Variant="green" Class="flex-grow-1 py-2" Disabled="@string.IsNullOrWhiteSpace(_newTitle)" OnClick="OnCreateQuest">
-                + EKLE
+                + ADD
             </PixelButton>
         </div>
     </PixelBox>
@@ -45,10 +45,10 @@
         {
             <PixelBox Class="text-center py-4">
                 <div style="font-family: var(--pixel-font); font-size: 9px; color: var(--pixel-text-muted);" class="mb-2">
-                    Tüm görevler tamamlandı!
+                    All quests completed!
                 </div>
                 <p style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);">
-                    Yukarıdaki formdan yeni bir gerçek hayat görevi ekleyerek karakterini güçlendirebilirsin.
+                    Add a new real-life quest using the form above to power up your hero.
                 </p>
             </PixelBox>
         }
@@ -73,10 +73,10 @@
                         <div class="d-flex gap-2" style="font-family: var(--pixel-font); font-size: 8px;">
                             <span style="color: var(--pixel-xp);">+@quest.RewardXp XP</span>
                             <span style="color: var(--pixel-gold);">+@quest.RewardGold G</span>
-                            <span style="color: #e67e22;">+@quest.RewardFood Et</span>
+                            <span style="color: #e67e22;">+@quest.RewardFood Food</span>
                         </div>
                         <PixelButton Variant="green" Class="py-1 px-3" OnClick="() => OnCompleteQuest(quest.Id)">
-                            ✓ TAMAMLA
+                            ✓ COMPLETE
                         </PixelButton>
                     </div>
                 </PixelBox>
@@ -88,7 +88,7 @@
     @if (_quests.Any(q => q.IsCompleted))
     {
         <div class="mt-4">
-            <h5 style="font-family: var(--pixel-font); font-size: 9px; color: var(--pixel-text-muted);" class="mb-2">TAMAMLANAN GÖREVLER</h5>
+            <h5 style="font-family: var(--pixel-font); font-size: 9px; color: var(--pixel-text-muted);" class="mb-2">COMPLETED QUESTS</h5>
             <div class="d-flex flex-column gap-1 opacity-75">
                 @foreach (var quest in _quests.Where(q => q.IsCompleted).Take(5))
                 {
@@ -96,7 +96,7 @@
                         <span style="text-decoration: line-through; font-family: var(--pixel-font-secondary); font-size: 11px; color: #7f8c8d;">
                             @quest.Title
                         </span>
-                        <span class="text-success" style="font-family: var(--pixel-font); font-size: 7px;">✓ BAŞARILDI</span>
+                        <span class="text-success" style="font-family: var(--pixel-font); font-size: 7px;">✓ DONE</span>
                     </div>
                 }
             </div>
@@ -129,7 +129,7 @@
         await QuestService.CreateQuestAsync(_newTitle.Trim(), "", _newDifficulty);
         _newTitle = "";
         await LoadQuestsAsync();
-        _feedbackMessage = "Görev panoya eklendi!";
+        _feedbackMessage = "Quest added to the board!";
         ClearFeedbackDelayed();
     }
 
@@ -140,7 +140,7 @@
 
         await QuestService.CompleteQuestAsync(questId);
         await LoadQuestsAsync();
-        _feedbackMessage = $"Harika iş! +{quest.RewardXp} XP, +{quest.RewardGold} Altın ve +{quest.RewardFood} Erzak kazandın!";
+        _feedbackMessage = $"Great job! You earned +{quest.RewardXp} XP, +{quest.RewardGold} Gold, and +{quest.RewardFood} Food!";
         ClearFeedbackDelayed();
     }
 
@@ -160,10 +160,10 @@
 
     private string GetDifficultyText(QuestDifficulty difficulty) => difficulty switch
     {
-        QuestDifficulty.Easy => "KOLAY",
-        QuestDifficulty.Medium => "ORTA",
-        QuestDifficulty.Hard => "ZOR",
-        _ => "GÖREV"
+        QuestDifficulty.Easy => "EASY",
+        QuestDifficulty.Medium => "MEDIUM",
+        QuestDifficulty.Hard => "HARD",
+        _ => "QUEST"
     };
 
     private void ClearFeedbackDelayed()

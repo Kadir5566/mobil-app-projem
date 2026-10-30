@@ -8,14 +8,14 @@
     <header class="retro-header px-3 py-2 d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center gap-2">
             <span class="badge-level">LV.@(GameState?.CurrentCharacter?.Level ?? 1)</span>
-            <span class="hero-name">@(GameState?.CurrentCharacter?.Name ?? "Piksel Şövalye")</span>
+            <span class="hero-name">@(GameState?.CurrentCharacter?.Name ?? "Pixel Knight")</span>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <div class="d-flex align-items-center gap-1 stat-badge stat-gold" title="Altın">
+            <div class="d-flex align-items-center gap-1 stat-badge stat-gold" title="Gold">
                 <PixelSprite Sprite="sword" Scale="1" Width="16" Height="16" />
                 <span>@(GameState?.CurrentCharacter?.Gold ?? 0) G</span>
             </div>
-            <div class="d-flex align-items-center gap-1 stat-badge stat-food" title="Erzak">
+            <div class="d-flex align-items-center gap-1 stat-badge stat-food" title="Food">
                 <PixelSprite Sprite="meat" Scale="1" Width="16" Height="16" />
                 <span>@(GameState?.CurrentCharacter?.FoodCount ?? 0)</span>
             </div>
@@ -31,19 +31,19 @@
     <nav class="retro-bottom-nav">
         <NavLink class="retro-tab" href="" Match="NavLinkMatch.All">
             <span class="tab-icon">🏕</span>
-            <span class="tab-text">KAMP</span>
+            <span class="tab-text">CAMP</span>
         </NavLink>
         <NavLink class="retro-tab" href="quests">
             <span class="tab-icon">📜</span>
-            <span class="tab-text">GÖREVLER</span>
+            <span class="tab-text">QUESTS</span>
         </NavLink>
         <NavLink class="retro-tab" href="dungeon">
             <span class="tab-icon">⚔</span>
-            <span class="tab-text">ZİNDAN</span>
+            <span class="tab-text">DUNGEON</span>
         </NavLink>
         <NavLink class="retro-tab" href="shop">
             <span class="tab-icon">🛡</span>
-            <span class="tab-text">DEMİRCİ</span>
+            <span class="tab-text">SHOP</span>
         </NavLink>
     </nav>
 
@@ -55,7 +55,7 @@
                 <div class="level-up-sparkles">★ ✦ ★ ✦ ★</div>
                 <h2 class="level-up-title mb-1">★ LEVEL UP! ★</h2>
                 <div class="level-up-subtitle mb-3">
-                    TEBRİKLER! SEVİYE @(GameState?.LastLeveledUpTo ?? 1) OLDUN!
+                    CONGRATS! YOU REACHED LEVEL @(GameState?.LastLeveledUpTo ?? 1)!
                 </div>
 
                 <div class="d-flex justify-content-center my-3">
@@ -63,15 +63,15 @@
                 </div>
 
                 <div class="pixel-box p-2 mb-3 text-start" style="background-color: #12141d; font-family: var(--pixel-font); font-size: 8px; line-height: 1.6;">
-                    <div class="text-success mb-1">❤️ CAN TAMAMEN YENİLENDİ!</div>
-                    <div class="text-warning mb-1">📈 MAKSİMUM CAN: +20 HP</div>
-                    <div class="text-danger mb-1">⚔ TEMEL GÜÇ: +4 STR</div>
-                    <div class="text-info mb-1">🛡 TEMEL DEFANS: +3 DEF</div>
-                    <div class="text-secondary">✨ SONRAKİ SEVİYE: @(GameState?.RequiredXp ?? 100) XP</div>
+                    <div class="text-success mb-1">❤️ HP FULLY RESTORED!</div>
+                    <div class="text-warning mb-1">📈 MAX HP: +20 HP</div>
+                    <div class="text-danger mb-1">⚔ BASE STRENGTH: +4 STR</div>
+                    <div class="text-info mb-1">🛡 BASE DEFENSE: +3 DEF</div>
+                    <div class="text-secondary">✨ NEXT LEVEL: @(GameState?.RequiredXp ?? 100) XP</div>
                 </div>
 
                 <PixelButton Variant="gold" Class="py-3 px-4 w-100" OnClick="() => GameState?.DismissLevelUpCelebration()">
-                    ★ HARİKA! DEVAM ET ★
+                    ★ AWESOME! CONTINUE ★
                 </PixelButton>
             </div>
         </div>

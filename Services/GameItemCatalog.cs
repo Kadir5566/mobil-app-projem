@@ -11,8 +11,8 @@ public static class GameItemCatalog
             new()
             {
                 Id = 1,
-                Name = "Demir Kılıç",
-                Description = "Sağlam ve keskin demir kılıç. (+8 Güç)",
+                Name = "Iron Sword",
+                Description = "Sturdy and sharp iron sword. (+8 STR)",
                 Category = ItemCategory.Weapon,
                 Price = 60,
                 BonusStrength = 8,
@@ -24,8 +24,8 @@ public static class GameItemCatalog
             new()
             {
                 Id = 2,
-                Name = "Mithril Kılıç",
-                Description = "Göz alıcı mavi ışık saçan elf kılıcı. (+20 Güç)",
+                Name = "Mithril Sword",
+                Description = "Radiant blue elven blade. (+20 STR)",
                 Category = ItemCategory.Weapon,
                 Price = 180,
                 BonusStrength = 20,
@@ -37,8 +37,8 @@ public static class GameItemCatalog
             new()
             {
                 Id = 3,
-                Name = "Alev Kılıcı",
-                Description = "Kadim ejderha alevleriyle dövülmüş efsanevi silah. (+35 Güç)",
+                Name = "Flame Sword",
+                Description = "Legendary weapon forged in ancient dragonfire. (+35 STR)",
                 Category = ItemCategory.Weapon,
                 Price = 260,
                 BonusStrength = 35,
@@ -50,8 +50,8 @@ public static class GameItemCatalog
             new()
             {
                 Id = 4,
-                Name = "Deri Zırh",
-                Description = "Hafif ve dayanıklı deri yelek. (+5 Defans)",
+                Name = "Leather Armor",
+                Description = "Light and durable leather vest. (+5 DEF)",
                 Category = ItemCategory.Armor,
                 Price = 45,
                 BonusDefense = 5,
@@ -63,8 +63,8 @@ public static class GameItemCatalog
             new()
             {
                 Id = 5,
-                Name = "Şövalye Plaka Zırhı",
-                Description = "Ağır ve geçilmez çelik göğüslük. (+15 Defans)",
+                Name = "Knight Plate Armor",
+                Description = "Heavy, impenetrable steel breastplate. (+15 DEF)",
                 Category = ItemCategory.Armor,
                 Price = 150,
                 BonusDefense = 15,
@@ -76,8 +76,8 @@ public static class GameItemCatalog
             new()
             {
                 Id = 6,
-                Name = "Siyah Bomba",
-                Description = "Zindanda canavarlara fırlatılan yıkıcı patlayıcı. (85 Hasar)",
+                Name = "Black Bomb",
+                Description = "Destructive explosive thrown at dungeon monsters. (85 DMG)",
                 Category = ItemCategory.Bomb,
                 Price = 40,
                 DamageAmount = 85,
@@ -89,8 +89,8 @@ public static class GameItemCatalog
             new()
             {
                 Id = 7,
-                Name = "Büyük Can İksiri",
-                Description = "Zindanda canı 50 puan anında yeniler.",
+                Name = "Greater Health Potion",
+                Description = "Instantly restores 50 HP in the dungeon.",
                 Category = ItemCategory.Potion,
                 Price = 25,
                 HealAmount = 50,
@@ -102,8 +102,8 @@ public static class GameItemCatalog
             new()
             {
                 Id = 8,
-                Name = "Kızarmış But",
-                Description = "Lezzetli kamp eti. Açlığı 35 puan doyurur.",
+                Name = "Roasted Drumstick",
+                Description = "Delicious camp meat. Restores 35 Hunger.",
                 Category = ItemCategory.Food,
                 Price = 15,
                 IconKey = "meat",

@@ -8,204 +8,204 @@
         <div class="container-fluid p-0">
             <!-- Header -->
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <h3 class="m-0" style="font-size: 13px; color: var(--pixel-gold);">🛡 DEMİRCİ & ÇANTA</h3>
+                <h3 class="m-0" style="font-size: 13px; color: var(--pixel-gold);">🛡 BLACKSMITH & BAG</h3>
                 <div class="stat-badge stat-gold" style="font-size: 10px;">
                     💰 @(GameState?.CurrentCharacter?.Gold ?? 0) G
                 </div>
             </div>
 
-    <!-- Stats & Equipment Summary Card -->
-    <PixelBox Class="mb-3 p-2 text-center" Style="background-color: #12141d;">
-        <div class="d-flex justify-content-around mb-2" style="font-family: var(--pixel-font); font-size: 9px;">
-            <span class="text-warning">⚔ TOPLAM GÜÇ: @(GameState?.TotalStrength ?? 12)</span>
-            <span class="text-info">🛡 TOPLAM DEFANS: @(GameState?.TotalDefense ?? 6)</span>
-        </div>
-        <div class="d-flex justify-content-center gap-3 pt-2 border-top border-dark" style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);">
-            <div class="d-flex align-items-center gap-1">
-                <PixelSprite Sprite="sword" Scale="1" Width="16" Height="16" />
-                <span>Silah: @(_equippedWeapon != null ? $"{_equippedWeapon.Name} (+{_equippedWeapon.BonusStrength})" : "Yok")</span>
-            </div>
-            <div class="d-flex align-items-center gap-1">
-                <PixelSprite Sprite="shield" Scale="1" Width="16" Height="16" />
-                <span>Zırh: @(_equippedArmor != null ? $"{_equippedArmor.Name} (+{_equippedArmor.BonusDefense})" : "Yok")</span>
-            </div>
-        </div>
-    </PixelBox>
-
-    <!-- Tab Toggle -->
-    <div class="d-flex gap-2 mb-3">
-        <PixelButton Variant="@(_activeTab == "shop" ? "gold" : "default")" Class="flex-grow-1 py-2" OnClick="@(() => _activeTab = "shop")">
-            🏪 DEMİRCİ DÜKKANI
-        </PixelButton>
-        <PixelButton Variant="@(_activeTab == "inventory" ? "gold" : "default")" Class="flex-grow-1 py-2" OnClick="@(() => _activeTab = "inventory")">
-            🎒 ÇANTAM (@_inventoryItems.Count)
-        </PixelButton>
-    </div>
-
-    <!-- Blacksmith NPC (Yaşlı Demirci Usta Gorak) -->
-    @if (_activeTab == "shop")
-    {
-        <PixelBox GoldBorder="true" Class="mb-3 p-2" Style="background: radial-gradient(circle at top left, #2c2217 0%, #12141d 85%); cursor: pointer;"
-                  OnClick="OnBlacksmithTapped">
-            <div class="d-flex align-items-center gap-3">
-                <!-- Blacksmith Avatar -->
-                <div class="d-flex flex-column align-items-center flex-shrink-0">
-                    <PixelSprite Sprite="blacksmith" Scale="3" Width="16" Height="16" />
-                    <span style="font-family: var(--pixel-font); font-size: 7px; color: var(--pixel-gold); margin-top: 3px;">Usta Gorak</span>
+            <!-- Stats & Equipment Summary Card -->
+            <PixelBox Class="mb-3 p-2 text-center" Style="background-color: #12141d;">
+                <div class="d-flex justify-content-around mb-2" style="font-family: var(--pixel-font); font-size: 9px;">
+                    <span class="text-warning">⚔ TOTAL STR: @(GameState?.TotalStrength ?? 12)</span>
+                    <span class="text-info">🛡 TOTAL DEF: @(GameState?.TotalDefense ?? 6)</span>
                 </div>
-
-                <!-- Dialogue Bubble -->
-                <div class="flex-grow-1">
-                    <div class="pixel-box p-2" style="background-color: #1a1e2b; font-family: var(--pixel-font-secondary); font-size: 11px; line-height: 1.4; color: #ecf0f1; border-color: #3d435e;">
-                        <span class="text-warning fw-bold" style="font-family: var(--pixel-font); font-size: 8px; display: block; margin-bottom: 2px;">
-                            YAŞLI DEMİRCİ DİYOR Kİ:
-                        </span>
-                        "@_blacksmithDialogue"
+                <div class="d-flex justify-content-center gap-3 pt-2 border-top border-dark" style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);">
+                    <div class="d-flex align-items-center gap-1">
+                        <PixelSprite Sprite="sword" Scale="1" Width="16" Height="16" />
+                        <span>Weapon: @(_equippedWeapon != null ? $"{_equippedWeapon.Name} (+{_equippedWeapon.BonusStrength})" : "None")</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                        <PixelSprite Sprite="shield" Scale="1" Width="16" Height="16" />
+                        <span>Armor: @(_equippedArmor != null ? $"{_equippedArmor.Name} (+{_equippedArmor.BonusDefense})" : "None")</span>
                     </div>
                 </div>
+            </PixelBox>
+
+            <!-- Tab Toggle -->
+            <div class="d-flex gap-2 mb-3">
+                <PixelButton Variant="@(_activeTab == "shop" ? "gold" : "default")" Class="flex-grow-1 py-2" OnClick="@(() => _activeTab = "shop")">
+                    🏪 BLACKSMITH SHOP
+                </PixelButton>
+                <PixelButton Variant="@(_activeTab == "inventory" ? "gold" : "default")" Class="flex-grow-1 py-2" OnClick="@(() => _activeTab = "inventory")">
+                    🎒 MY BAG (@_inventoryItems.Count)
+                </PixelButton>
             </div>
-        </PixelBox>
-    }
 
-    @if (!string.IsNullOrEmpty(_feedbackMessage))
-    {
-        <div class="alert alert-info py-2 mb-3" style="font-family: var(--pixel-font); font-size: 8px; background-color: #2980b9; border: 2px solid #000; color: #fff;">
-            @_feedbackMessage
-        </div>
-    }
-
-    @if (_activeTab == "shop")
-    {
-        <!-- Shop Catalog -->
-        <div class="d-flex flex-column gap-2 mb-4">
-            @foreach (var item in _allItems)
+            <!-- Blacksmith NPC (Old Blacksmith Master Gorak) -->
+            @if (_activeTab == "shop")
             {
-                <PixelBox Class="p-2" GoldBorder="@item.IsEquipped">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center gap-3">
-                            <PixelSprite Sprite="@(item.IconKey ?? "sword")" Scale="2" Width="16" Height="16" />
-                            <div>
-                                <div style="font-family: var(--pixel-font); font-size: 9px; color: #fff;">
-                                    @item.Name
-                                    @if (item.IsEquipped)
-                                    {
-                                        <span class="badge bg-success ms-1" style="font-size: 7px;">★ KUŞANILDI</span>
-                                    }
-                                    @if ((item.Category == ItemCategory.Bomb || item.Category == ItemCategory.Potion) && item.Quantity > 0)
-                                    {
-                                        <span class="badge bg-warning text-dark ms-1" style="font-size: 7px;">(@item.Quantity Adet)</span>
-                                    }
-                                </div>
-                                <div style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);">
-                                    @item.Description
-                                </div>
-                                <div style="font-family: var(--pixel-font); font-size: 8px; color: var(--pixel-gold);" class="mt-1">
-                                    FİYAT: @item.Price G
-                                </div>
-                            </div>
+                <PixelBox GoldBorder="true" Class="mb-3 p-2" Style="background: radial-gradient(circle at top left, #2c2217 0%, #12141d 85%); cursor: pointer;"
+                          OnClick="OnBlacksmithTapped">
+                    <div class="d-flex align-items-center gap-3">
+                        <!-- Blacksmith Avatar -->
+                        <div class="d-flex flex-column align-items-center flex-shrink-0">
+                            <PixelSprite Sprite="blacksmith" Scale="3" Width="16" Height="16" />
+                            <span style="font-family: var(--pixel-font); font-size: 7px; color: var(--pixel-gold); margin-top: 3px;">Master Gorak</span>
                         </div>
 
-                        <div>
-                            @if (item.IsPurchased && item.Category != ItemCategory.Food && item.Category != ItemCategory.Bomb && item.Category != ItemCategory.Potion)
-                            {
-                                @if (item.Category == ItemCategory.Weapon || item.Category == ItemCategory.Armor)
-                                {
-                                    <PixelButton Variant="@(item.IsEquipped ? "red" : "blue")" Class="py-1 px-2"
-                                                 OnClick="() => OnToggleEquip(item.Id)">
-                                        @(item.IsEquipped ? "ÇIKAR" : "KUŞAN")
-                                    </PixelButton>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-secondary" style="font-family: var(--pixel-font); font-size: 8px;">ALINDI</span>
-                                }
-                            }
-                            else
-                            {
-                                <PixelButton Variant="green" Class="py-1 px-3"
-                                             Disabled="@((GameState?.CurrentCharacter?.Gold ?? 0) < item.Price)"
-                                             OnClick="() => OnBuyItem(item.Id)">
-                                    @(item.Category == ItemCategory.Bomb || item.Category == ItemCategory.Potion ? "AL (+1)" : "AL")
-                                </PixelButton>
-                            }
+                        <!-- Dialogue Bubble -->
+                        <div class="flex-grow-1">
+                            <div class="pixel-box p-2" style="background-color: #1a1e2b; font-family: var(--pixel-font-secondary); font-size: 11px; line-height: 1.4; color: #ecf0f1; border-color: #3d435e;">
+                                <span class="text-warning fw-bold" style="font-family: var(--pixel-font); font-size: 8px; display: block; margin-bottom: 2px;">
+                                    OLD BLACKSMITH SAYS:
+                                </span>
+                                "@_blacksmithDialogue"
+                            </div>
                         </div>
                     </div>
                 </PixelBox>
             }
-        </div>
-    }
-    else
-    {
-        <!-- Inventory / Çanta -->
-        <div class="d-flex flex-column gap-2 mb-4">
-            @if (_inventoryItems.Count == 0)
+
+            @if (!string.IsNullOrEmpty(_feedbackMessage))
             {
-                <PixelBox Class="text-center py-4">
-                    <div style="font-family: var(--pixel-font); font-size: 9px; color: var(--pixel-text-muted);" class="mb-2">
-                        Çantan henüz boş!
-                    </div>
-                    <p style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);">
-                        Usta Gorak'tan Alev Kılıcı, zırh veya canavarlara fırlatmak için Siyah Bomba satın alabilirsin.
-                    </p>
-                    <PixelButton Variant="gold" Class="py-2 px-3 mt-2" OnClick="@(() => _activeTab = "shop")">
-                        🏪 DEMİRCİYE GİT
-                    </PixelButton>
-                </PixelBox>
+                <div class="alert alert-info py-2 mb-3" style="font-family: var(--pixel-font); font-size: 8px; background-color: #2980b9; border: 2px solid #000; color: #fff;">
+                    @_feedbackMessage
+                </div>
+            }
+
+            @if (_activeTab == "shop")
+            {
+                <!-- Shop Catalog -->
+                <div class="d-flex flex-column gap-2 mb-4">
+                    @foreach (var item in _allItems)
+                    {
+                        <PixelBox Class="p-2" GoldBorder="@item.IsEquipped">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-3">
+                                    <PixelSprite Sprite="@(item.IconKey ?? "sword")" Scale="2" Width="16" Height="16" />
+                                    <div>
+                                        <div style="font-family: var(--pixel-font); font-size: 9px; color: #fff;">
+                                            @item.Name
+                                            @if (item.IsEquipped)
+                                            {
+                                                <span class="badge bg-success ms-1" style="font-size: 7px;">★ EQUIPPED</span>
+                                            }
+                                            @if ((item.Category == ItemCategory.Bomb || item.Category == ItemCategory.Potion) && item.Quantity > 0)
+                                            {
+                                                <span class="badge bg-warning text-dark ms-1" style="font-size: 7px;">(@item.Quantity Owned)</span>
+                                            }
+                                        </div>
+                                        <div style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);">
+                                            @item.Description
+                                        </div>
+                                        <div style="font-family: var(--pixel-font); font-size: 8px; color: var(--pixel-gold);" class="mt-1">
+                                            PRICE: @item.Price G
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    @if (item.IsPurchased && item.Category != ItemCategory.Food && item.Category != ItemCategory.Bomb && item.Category != ItemCategory.Potion)
+                                    {
+                                        @if (item.Category == ItemCategory.Weapon || item.Category == ItemCategory.Armor)
+                                        {
+                                            <PixelButton Variant="@(item.IsEquipped ? "red" : "blue")" Class="py-1 px-2"
+                                                         OnClick="() => OnToggleEquip(item.Id)">
+                                                @(item.IsEquipped ? "UNEQUIP" : "EQUIP")
+                                            </PixelButton>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary" style="font-family: var(--pixel-font); font-size: 8px;">OWNED</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <PixelButton Variant="green" Class="py-1 px-3"
+                                                     Disabled="@((GameState?.CurrentCharacter?.Gold ?? 0) < item.Price)"
+                                                     OnClick="() => OnBuyItem(item.Id)">
+                                            @(item.Category == ItemCategory.Bomb || item.Category == ItemCategory.Potion ? "BUY (+1)" : "BUY")
+                                        </PixelButton>
+                                    }
+                                </div>
+                            </div>
+                        </PixelBox>
+                    }
+                </div>
             }
             else
             {
-                @foreach (var item in _inventoryItems)
-                {
-                    <PixelBox Class="p-2" GoldBorder="@item.IsEquipped">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div class="d-flex align-items-center gap-3">
-                                <PixelSprite Sprite="@(item.IconKey ?? "sword")" Scale="2" Width="16" Height="16" />
-                                <div>
-                                    <div style="font-family: var(--pixel-font); font-size: 9px; color: #fff;">
-                                        @item.Name
-                                        @if (item.IsEquipped)
-                                        {
-                                            <span class="badge bg-success ms-1" style="font-size: 7px;">★ KUŞANILDI</span>
-                                        }
-                                        @if (item.Category == ItemCategory.Bomb || item.Category == ItemCategory.Potion)
-                                        {
-                                            <span class="badge bg-warning text-dark ms-1" style="font-size: 7px;">Adet: @item.Quantity</span>
-                                        }
+                <!-- Inventory / Bag -->
+                <div class="d-flex flex-column gap-2 mb-4">
+                    @if (_inventoryItems.Count == 0)
+                    {
+                        <PixelBox Class="text-center py-4">
+                            <div style="font-family: var(--pixel-font); font-size: 9px; color: var(--pixel-text-muted);" class="mb-2">
+                                Your bag is empty!
+                            </div>
+                            <p style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);">
+                                Buy the Flame Sword, armor, or Black Bombs from Master Gorak to throw at monsters.
+                            </p>
+                            <PixelButton Variant="gold" Class="py-2 px-3 mt-2" OnClick="@(() => _activeTab = "shop")">
+                                🏪 GO TO BLACKSMITH
+                            </PixelButton>
+                        </PixelBox>
+                    }
+                    else
+                    {
+                        @foreach (var item in _inventoryItems)
+                        {
+                            <PixelBox Class="p-2" GoldBorder="@item.IsEquipped">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <PixelSprite Sprite="@(item.IconKey ?? "sword")" Scale="2" Width="16" Height="16" />
+                                        <div>
+                                            <div style="font-family: var(--pixel-font); font-size: 9px; color: #fff;">
+                                                @item.Name
+                                                @if (item.IsEquipped)
+                                                {
+                                                    <span class="badge bg-success ms-1" style="font-size: 7px;">★ EQUIPPED</span>
+                                                }
+                                                @if (item.Category == ItemCategory.Bomb || item.Category == ItemCategory.Potion)
+                                                {
+                                                    <span class="badge bg-warning text-dark ms-1" style="font-size: 7px;">Qty: @item.Quantity</span>
+                                                }
+                                            </div>
+                                            <div style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);">
+                                                @item.Description
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);">
-                                        @item.Description
+
+                                    <div>
+                                        @if (item.Category == ItemCategory.Weapon || item.Category == ItemCategory.Armor)
+                                        {
+                                            <PixelButton Variant="@(item.IsEquipped ? "red" : "blue")" Class="py-1 px-2"
+                                                         OnClick="() => OnToggleEquip(item.Id)">
+                                                @(item.IsEquipped ? "UNEQUIP" : "EQUIP")
+                                            </PixelButton>
+                                        }
+                                        else if (item.Category == ItemCategory.Bomb)
+                                        {
+                                            <span class="badge bg-danger text-light" style="font-family: var(--pixel-font); font-size: 7px;">💣 USE IN DUNGEON</span>
+                                        }
+                                        else if (item.Category == ItemCategory.Potion)
+                                        {
+                                            <span class="badge bg-info text-dark" style="font-family: var(--pixel-font); font-size: 7px;">🧪 DRINK IN DUNGEON</span>
+                                        }
                                     </div>
                                 </div>
-                            </div>
-
-                            <div>
-                                @if (item.Category == ItemCategory.Weapon || item.Category == ItemCategory.Armor)
-                                {
-                                    <PixelButton Variant="@(item.IsEquipped ? "red" : "blue")" Class="py-1 px-2"
-                                                 OnClick="() => OnToggleEquip(item.Id)">
-                                        @(item.IsEquipped ? "ÇIKAR" : "KUŞAN")
-                                    </PixelButton>
-                                }
-                                else if (item.Category == ItemCategory.Bomb)
-                                {
-                                    <span class="badge bg-danger text-light" style="font-family: var(--pixel-font); font-size: 7px;">💣 ZİNDANDA AT</span>
-                                }
-                                else if (item.Category == ItemCategory.Potion)
-                                {
-                                    <span class="badge bg-info text-dark" style="font-family: var(--pixel-font); font-size: 7px;">🧪 ZİNDANDA İÇ</span>
-                                }
-                            </div>
-                        </div>
-                    </PixelBox>
-                }
+                            </PixelBox>
+                        }
+                    }
+                </div>
             }
         </div>
-    }
-</div>
     </ChildContent>
     <ErrorContent>
         <div class="alert alert-danger p-3 text-center my-3" style="font-family: var(--pixel-font); font-size: 9px; background-color: #721c24; border: 2px solid #f5c6cb; color: #fff;">
-            ⚠️ Demirci yüklenirken bir sorun oluştu. Lütfen tekrar deneyin.
+            ⚠️ Something went wrong while loading the Blacksmith. Please try again.
         </div>
     </ErrorContent>
 </ErrorBoundary>
@@ -217,16 +217,16 @@
     private GameItem? _equippedWeapon;
     private GameItem? _equippedArmor;
     private string? _feedbackMessage;
-    private string _blacksmithDialogue = "Hoş geldin evlat! Ocağım hep sıcak, çeliğim hep serttir. Zindanın canavarlarına karşı Alev Kılıcı ve Siyah Bombalarımdan mutlaka edin!";
+    private string _blacksmithDialogue = "Welcome, lad! My forge is always hot and my steel is always true. Grab a Flame Sword and some Black Bombs before heading into the dungeon!";
     private int _dialogueIndex = 0;
 
     private readonly string[] _randomWisdoms = new[]
     {
-        "Demir tavında, yiğit zindanda dövülür!",
-        "Alev Kılıcı'nın kabzası hala ocaktan yeni çıkmış gibi sıcaktır evlat, düşmanları küle çevirir!",
-        "Zindanda karşına canavar çıkarsa sakın bekleme, Siyah Bombayı fırlat gitsin!",
-        "Kılıcını bilerken aklını da bile evlat. Görevlerini aksatma!",
-        "Bu yaşta hala örs başındayım, sen de zindanın son katına kadar pes etme!"
+        "Iron is forged in fire, and heroes are forged in the dungeon!",
+        "The hilt of the Flame Sword still burns warm from the forge, lad—it turns monsters to ash!",
+        "When a monster blocks your path in the dungeon, don't hesitate—toss a Black Bomb!",
+        "Sharpen your mind as you sharpen your blade, lad. Never neglect your quests!",
+        "Even at my age I'm still at the anvil. Don't give up until you reach the final dungeon floor!"
     };
 
     protected override async Task OnInitializedAsync()
@@ -255,8 +255,8 @@
         {
             var items = await ItemService.GetAllItemsAsync();
             _allItems = items ?? new List<GameItem>();
-            _inventoryItems = _allItems.Where(i => i.IsPurchased || i.IsEquipped || 
-                                                  (i.Category == ItemCategory.Bomb && i.Quantity > 0) || 
+            _inventoryItems = _allItems.Where(i => i.IsPurchased || i.IsEquipped ||
+                                                  (i.Category == ItemCategory.Bomb && i.Quantity > 0) ||
                                                   (i.Category == ItemCategory.Potion && i.Quantity > 0))
                                        .ToList();
             _equippedWeapon = _allItems.FirstOrDefault(i => i.Category == ItemCategory.Weapon && i.IsEquipped);
@@ -280,37 +280,37 @@
         var success = await ItemService.BuyItemAsync(itemId);
         if (success)
         {
-            if (item?.Name == "Alev Kılıcı")
+            if (item?.Name == "Flame Sword")
             {
-                _blacksmithDialogue = "Vay canına! Alev Kılıcı'nı seçtin demek! Bu kadim alevler zindandaki canavarları yakıp kül eder!";
-                _feedbackMessage = "🔥 Efsanevi Alev Kılıcı satın alındı! Çantandan hemen kuşanabilirsin.";
+                _blacksmithDialogue = "Whoa! You chose the Flame Sword! Its ancient flames will burn every dungeon monster to ashes!";
+                _feedbackMessage = "🔥 Legendary Flame Sword purchased! Equip it from your bag right away.";
             }
-            else if (item?.Name == "Siyah Bomba")
+            else if (item?.Name == "Black Bomb")
             {
-                _blacksmithDialogue = "Aha! Siyah Bomba aldın. Pimi çek ve zindandaki yaratıkların üstüne fırlat!";
-                _feedbackMessage = "💣 Siyah Bomba çantana eklendi! Zindanda canavarlara fırlatabilirsin.";
+                _blacksmithDialogue = "Aha! A Black Bomb! Light the fuse and hurl it at the monsters in the dungeon!";
+                _feedbackMessage = "💣 Black Bomb added to your bag! Throw it at monsters in the dungeon.";
             }
             else if (item?.Category == ItemCategory.Food)
             {
-                _blacksmithDialogue = "Afiyet olsun evlat! Aç ayı oynamaz, savaşçının karnı tok olmalı.";
-                _feedbackMessage = "Lezzetli bir et aldın! +1 Erzak kampa eklendi.";
+                _blacksmithDialogue = "Enjoy the meal, lad! A warrior can't fight on an empty stomach.";
+                _feedbackMessage = "Bought delicious meat! +1 Food added to camp supplies.";
             }
             else if (item?.Category == ItemCategory.Potion)
             {
-                _blacksmithDialogue = "Şifalı iksir! Zindanda canın azaldığında bir yudum al, hemen toparlanırsın.";
-                _feedbackMessage = "Can İksiri çantana eklendi.";
+                _blacksmithDialogue = "A healing potion! Take a sip whenever your health runs low in the dungeon.";
+                _feedbackMessage = "Health Potion added to your bag.";
             }
             else
             {
-                _blacksmithDialogue = "Güle güle kullan evlat! Bu çelik seni zindanın en tehlikeli yaratıklarından korur.";
-                _feedbackMessage = $"{item?.Name ?? "Eşya"} satın alındı! Çantana eklendi.";
+                _blacksmithDialogue = "Use it well, lad! This steel will protect you from the deadliest dungeon beasts.";
+                _feedbackMessage = $"{item?.Name ?? "Item"} purchased and added to your bag!";
             }
             await ReloadDataAsync();
         }
         else
         {
-            _blacksmithDialogue = "Hey evlat, cebin delik galiba! Görev panosuna bak veya zindandan altın topla, veresiye çalışmıyorum!";
-            _feedbackMessage = "Yetersiz altın! Görevleri tamamlayarak veya zindandan altın topla.";
+            _blacksmithDialogue = "Hey lad, looks like your pockets are empty! Check the Quest Board or loot gold in the dungeon—no credit here!";
+            _feedbackMessage = "Not enough gold! Complete quests or explore the dungeon to earn gold.";
         }
         ClearFeedbackDelayed();
     }
@@ -325,15 +325,15 @@
             await ReloadDataAsync();
             if (wasEquipped)
             {
-                _blacksmithDialogue = "Eşyayı çantaya kaldırdın. Gerektiğinde tekrar kuşanmayı unutma!";
-                _feedbackMessage = $"{item?.Name ?? "Eşya"} çıkarıldı.";
+                _blacksmithDialogue = "Stowed the gear back in your bag. Don't forget to re-equip it when you need it!";
+                _feedbackMessage = $"{item?.Name ?? "Item"} unequipped.";
             }
             else
             {
-                _blacksmithDialogue = item?.Name == "Alev Kılıcı"
-                    ? "Alev Kılıcı elinde alev alev parıldıyor! Şimdi zindandaki yaratıklar senden korksun!"
-                    : "Üstüne tam oturdu evlat! Şimdi savaşa hazırsın.";
-                _feedbackMessage = $"{item?.Name ?? "Eşya"} başarıyla kuşandı!";
+                _blacksmithDialogue = item?.Name == "Flame Sword"
+                    ? "The Flame Sword blazes brightly in your hand! Now let the dungeon monsters tremble!"
+                    : "Fits like a glove, lad! Now you're ready for battle.";
+                _feedbackMessage = $"{item?.Name ?? "Item"} equipped successfully!";
             }
             ClearFeedbackDelayed();
         }

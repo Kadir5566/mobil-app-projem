@@ -7,9 +7,9 @@
 <div class="container-fluid p-0">
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-2">
-        <h3 class="m-0" style="font-size: 13px; color: var(--pixel-hp);">⚔ ZİNDAN (@DungeonService.CurrentFloor. KAT)</h3>
+        <h3 class="m-0" style="font-size: 13px; color: var(--pixel-hp);">⚔ DUNGEON (FLOOR @DungeonService.CurrentFloor)</h3>
         <span style="font-family: var(--pixel-font); font-size: 8px;" class="text-info">
-            ⚡ ENERJİ: @GameState.CurrentCharacter.Stamina / 100
+            ⚡ STAMINA: @GameState.CurrentCharacter.Stamina / 100
         </span>
     </div>
 
@@ -18,7 +18,7 @@
         <!-- Automated Expedition in Progress -->
         <PixelBox GoldBorder="true" Class="text-center py-4 mb-3" Style="background: radial-gradient(circle at center, #1b2030 0%, #0d0f18 90%);">
             <h4 style="font-family: var(--pixel-font); font-size: 11px; color: var(--pixel-gold);" class="mb-3">
-                ZİNDANDA KEŞİF YAPILIYOR...
+                EXPLORING THE DUNGEON...
             </h4>
             <div class="my-4">
                 <PixelSprite Sprite="hero" Animation="attack" Scale="5" Width="16" Height="16" />
@@ -41,7 +41,7 @@
                 <PixelSprite Sprite="meat" Scale="3" Width="16" Height="16" />
             </div>
             <h4 style="font-family: var(--pixel-font); font-size: 12px; color: var(--pixel-gold);" class="mb-2">
-                KEŞİF BAŞARIYLA TAMAMLANDI!
+                EXPEDITION COMPLETE!
             </h4>
             <div class="pixel-box mx-auto p-3 mb-3 text-start" style="background-color: #12141d; font-family: var(--pixel-font-secondary); font-size: 12px; color: #ecf0f1; white-space: pre-line;">
                 @DungeonService.ExpeditionResult
@@ -49,12 +49,12 @@
 
             <div class="d-flex justify-content-center gap-2">
                 <PixelButton Variant="gold" Class="py-2 px-3" OnClick="() => DungeonService.ResetExpeditionResult()">
-                    ✓ TAMAM
+                    ✓ OK
                 </PixelButton>
                 <PixelButton Variant="green" Class="py-2 px-3"
                              Disabled="@(GameState.CurrentCharacter.Stamina < 15 || GameState.CurrentCharacter.CurrentHp <= 0)"
                              OnClick="OnStartExpedition">
-                    ⚡ TEKRAR KEŞFE GÖNDER (-15E)
+                    ⚡ SEND AGAIN (-15S)
                 </PixelButton>
             </div>
         </PixelBox>
@@ -64,7 +64,7 @@
         <!-- Dungeon Lobby / Entrance -->
         <PixelBox GoldBorder="true" Class="text-center py-3 mb-3">
             <h4 style="font-family: var(--pixel-font); font-size: 11px; color: var(--pixel-gold);" class="mb-2">
-                KARA MAĞARALAR - @DungeonService.CurrentFloor. KAT
+                DARK CAVERNS - FLOOR @DungeonService.CurrentFloor
             </h4>
             <div class="d-flex justify-content-center gap-3 my-3">
                 <PixelSprite Sprite="slime" Scale="3" Width="16" Height="16" />
@@ -74,41 +74,41 @@
 
             <!-- Consumables Quick Summary -->
             <div class="d-flex justify-content-center gap-3 mb-2" style="font-family: var(--pixel-font); font-size: 8px;">
-                <span class="badge bg-danger">💣 BOMBA: @_bombCount</span>
-                <span class="badge bg-success">🧪 İKSİR: @_potionCount</span>
+                <span class="badge bg-danger">💣 BOMBS: @_bombCount</span>
+                <span class="badge bg-success">🧪 POTIONS: @_potionCount</span>
             </div>
 
             <p style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-text-muted);" class="mb-3 px-2">
-                Zindanın derinliklerinde canavarlar kol geziyor. Karakterini keşfe göndererek veya manuel savaşarak ganimet ve XP topla!
+                Monsters lurk in the depths of the dungeon. Send your hero on an expedition or fight manually to earn loot and XP!
             </p>
 
             <div class="d-flex flex-column align-items-center gap-2">
-                <!-- Button 1: Quick Expedition ("Zindana Gönder") -->
+                <!-- Button 1: Quick Expedition -->
                 <PixelButton Variant="gold" Class="py-3 px-3 w-100 d-flex flex-column align-items-center gap-1"
                              Disabled="@(GameState.CurrentCharacter.Stamina < 15 || GameState.CurrentCharacter.CurrentHp <= 0)"
                              OnClick="OnStartExpedition">
-                    <span>⚡ ZİNDANA GÖNDER (-15 Enerji)</span>
-                    <span style="font-size: 8px; opacity: 0.85;">Otomatik Süreli Keşif & Hızlı Ganimet</span>
+                    <span>⚡ SEND TO DUNGEON (-15 Stamina)</span>
+                    <span style="font-size: 8px; opacity: 0.85;">Auto Timed Expedition & Quick Loot</span>
                 </PixelButton>
 
                 <!-- Button 2: Interactive Turn-Based Battle -->
                 <PixelButton Variant="red" Class="py-2 px-3 w-100 d-flex flex-column align-items-center gap-1"
                              Disabled="@(GameState.CurrentCharacter.Stamina < 15 || GameState.CurrentCharacter.CurrentHp <= 0)"
                              OnClick="OnStartDungeon">
-                    <span>⚔ MANUEL SAVAŞ (-15 Enerji)</span>
-                    <span style="font-size: 8px; opacity: 0.85;">Sıra Tabanlı Canavar Dövüşü</span>
+                    <span>⚔ MANUAL BATTLE (-15 Stamina)</span>
+                    <span style="font-size: 8px; opacity: 0.85;">Turn-Based Monster Combat</span>
                 </PixelButton>
 
                 @if (GameState.CurrentCharacter.Stamina < 15)
                 {
                     <div class="text-warning small mt-1" style="font-family: var(--pixel-font); font-size: 8px;">
-                        Yetersiz enerji! Kamp ateşinde dinlenmen gerek.
+                        Not enough stamina! Rest at the campfire.
                     </div>
                 }
                 else if (GameState.CurrentCharacter.CurrentHp <= 0)
                 {
                     <div class="text-danger small mt-1" style="font-family: var(--pixel-font); font-size: 8px;">
-                        Karakterin yaralı! Kampta dinlen veya erzak tüket.
+                        Your hero is injured! Rest at camp or eat food.
                     </div>
                 }
             </div>
@@ -155,18 +155,18 @@
             @if (DungeonService.IsVictory)
             {
                 <div class="alert alert-warning text-center mt-3 p-2" style="font-family: var(--pixel-font); font-size: 9px; background-color: rgba(241, 196, 15, 0.2); border: 2px solid var(--pixel-gold);">
-                    <div class="text-warning fw-bold mb-2">★ KAT @DungeonService.CurrentFloor TEMİZLENDİ! ZAFER ★</div>
+                    <div class="text-warning fw-bold mb-2">★ FLOOR @DungeonService.CurrentFloor CLEARED! VICTORY ★</div>
                     <div class="d-flex justify-content-center gap-2">
-                        <PixelButton Variant="green" Class="py-2" OnClick="OnNextFloor">SONRAKİ KAT (Kat @(DungeonService.CurrentFloor + 1))</PixelButton>
-                        <PixelButton Variant="blue" Class="py-2" OnClick="OnFlee">KAMPA DÖN</PixelButton>
+                        <PixelButton Variant="green" Class="py-2" OnClick="OnNextFloor">NEXT FLOOR (Floor @(DungeonService.CurrentFloor + 1))</PixelButton>
+                        <PixelButton Variant="blue" Class="py-2" OnClick="OnFlee">RETURN TO CAMP</PixelButton>
                     </div>
                 </div>
             }
             else if (DungeonService.IsDefeat)
             {
                 <div class="alert alert-danger text-center mt-3 p-2" style="font-family: var(--pixel-font); font-size: 9px; background-color: rgba(231, 76, 60, 0.2); border: 2px solid var(--pixel-hp);">
-                    <div class="text-danger fw-bold mb-2">☠ YENİLGİ! YARALANDIN ☠</div>
-                    <PixelButton Variant="blue" Class="py-2 w-75" OnClick="OnFlee">KAMPA DÖN</PixelButton>
+                    <div class="text-danger fw-bold mb-2">☠ DEFEAT! YOU WERE INJURED ☠</div>
+                    <PixelButton Variant="blue" Class="py-2 w-75" OnClick="OnFlee">RETURN TO CAMP</PixelButton>
                 </div>
             }
             else
@@ -174,23 +174,23 @@
                 <!-- Action Controls -->
                 <div class="row g-2 mt-3 pt-2 border-top border-dark">
                     <div class="col-6">
-                        <PixelButton Variant="red" Class="w-100 py-2" OnClick="OnAttack">⚔ SALDIR</PixelButton>
+                        <PixelButton Variant="red" Class="w-100 py-2" OnClick="OnAttack">⚔ ATTACK</PixelButton>
                     </div>
                     <div class="col-6">
-                        <PixelButton Variant="blue" Class="w-100 py-2" OnClick="OnDefend">🛡 SAVUN</PixelButton>
+                        <PixelButton Variant="blue" Class="w-100 py-2" OnClick="OnDefend">🛡 DEFEND</PixelButton>
                     </div>
                     <div class="col-6">
                         <PixelButton Variant="gold" Class="w-100 py-2" Disabled="@(_bombCount <= 0)" OnClick="OnUseBomb">
-                            💣 BOMBA (@_bombCount)
+                            💣 BOMB (@_bombCount)
                         </PixelButton>
                     </div>
                     <div class="col-6">
                         <PixelButton Variant="green" Class="w-100 py-2" Disabled="@(_potionCount <= 0)" OnClick="OnUsePotion">
-                            🧪 İKSİR (@_potionCount)
+                            🧪 POTION (@_potionCount)
                         </PixelButton>
                     </div>
                     <div class="col-12 mt-1">
-                        <PixelButton Variant="default" Class="w-100 py-2" OnClick="OnFlee">🏃 KAMPA KAÇ</PixelButton>
+                        <PixelButton Variant="default" Class="w-100 py-2" OnClick="OnFlee">🏃 FLEE TO CAMP</PixelButton>
                     </div>
                 </div>
             }
@@ -199,7 +199,7 @@
         <!-- Combat Log Terminal -->
         <PixelBox Class="p-2" Style="background-color: #0b0c10;">
             <div style="font-family: var(--pixel-font); font-size: 8px; color: var(--pixel-gold);" class="mb-1">
-                SAVAŞ GÜNLÜĞÜ:
+                COMBAT LOG:
             </div>
             <div style="max-height: 120px; overflow-y: auto; font-family: var(--pixel-font-secondary); font-size: 11px; line-height: 1.4;">
                 @foreach (var log in DungeonService.CombatLogs)

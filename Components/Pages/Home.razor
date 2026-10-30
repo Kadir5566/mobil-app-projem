@@ -8,13 +8,13 @@
     <PixelBox Class="mb-3">
         <div class="row g-2">
             <div class="col-6">
-                <PixelBar Title="CAN (HP)" Current="@GameState.CurrentCharacter.CurrentHp" Max="@GameState.CurrentCharacter.MaxHp" Color="var(--pixel-hp)" />
+                <PixelBar Title="HEALTH (HP)" Current="@GameState.CurrentCharacter.CurrentHp" Max="@GameState.CurrentCharacter.MaxHp" Color="var(--pixel-hp)" />
             </div>
             <div class="col-6">
-                <PixelBar Title="AÇLIK" Current="@GameState.CurrentCharacter.Hunger" Max="100" Color="var(--pixel-hunger)" />
+                <PixelBar Title="HUNGER" Current="@GameState.CurrentCharacter.Hunger" Max="100" Color="var(--pixel-hunger)" />
             </div>
             <div class="col-6">
-                <PixelBar Title="ENERJİ" Current="@GameState.CurrentCharacter.Stamina" Max="100" Color="var(--pixel-stamina)" />
+                <PixelBar Title="STAMINA" Current="@GameState.CurrentCharacter.Stamina" Max="100" Color="var(--pixel-stamina)" />
             </div>
             <div class="col-6">
                 <PixelBar Title="@($"XP ({GameState.CurrentXp}/{GameState.RequiredXp})")" Current="@GameState.CurrentXp" Max="@GameState.RequiredXp" Color="var(--pixel-xp)" />
@@ -22,9 +22,9 @@
         </div>
 
         <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top border-dark" style="font-family: var(--pixel-font); font-size: 8px;">
-            <span class="text-warning">⚔ GÜÇ: @GameState.TotalStrength</span>
-            <span class="text-info">🛡 DEFANS: @GameState.TotalDefense</span>
-            <span class="text-success">🍗 ERZAK: @GameState.CurrentCharacter.FoodCount</span>
+            <span class="text-warning">⚔ STR: @GameState.TotalStrength</span>
+            <span class="text-info">🛡 DEF: @GameState.TotalDefense</span>
+            <span class="text-success">🍗 FOOD: @GameState.CurrentCharacter.FoodCount</span>
         </div>
     </PixelBox>
 
@@ -42,7 +42,7 @@
             <!-- Campfire -->
             <div class="d-flex flex-column align-items-center">
                 <PixelSprite Sprite="campfire" Scale="4" Width="16" Height="16" />
-                <span style="font-family: var(--pixel-font); font-size: 7px; color: var(--pixel-hunger); margin-top: 4px;">Kamp Ateşi</span>
+                <span style="font-family: var(--pixel-font); font-size: 7px; color: var(--pixel-hunger); margin-top: 4px;">Campfire</span>
             </div>
 
             <!-- Hero -->
@@ -65,15 +65,15 @@
         <div class="col-6">
             <PixelButton Variant="green" Class="w-100 py-3 d-flex flex-column align-items-center gap-1"
                          OnClick="OnFeedClicked">
-                <span>🍗 BESLE</span>
-                <span style="font-size: 8px; opacity: 0.8;">+35 Açlık / +15 HP</span>
+                <span>🍗 FEED</span>
+                <span style="font-size: 8px; opacity: 0.8;">+35 Hunger / +15 HP</span>
             </PixelButton>
         </div>
         <div class="col-6">
             <PixelButton Variant="blue" Class="w-100 py-3 d-flex flex-column align-items-center gap-1"
                          OnClick="OnRestClicked">
-                <span>🏕 DİNLEN</span>
-                <span style="font-size: 8px; opacity: 0.8;">+45 Enerji / +30 HP</span>
+                <span>🏕 REST</span>
+                <span style="font-size: 8px; opacity: 0.8;">+45 Stamina / +30 HP</span>
             </PixelButton>
         </div>
     </div>
@@ -83,14 +83,14 @@
     {
         <PixelBox Class="p-2 text-center" Style="background-color: #12141d;">
             <div style="font-family: var(--pixel-font-secondary); font-size: 11px; color: var(--pixel-gold);" class="mb-2">
-                @(GameState.CurrentCharacter.FoodCount == 0 ? "🍗 Erzakın kalmadı!" : "⚡ Enerjin azaldı!")
+                @(GameState.CurrentCharacter.FoodCount == 0 ? "🍗 You're out of food!" : "⚡ Stamina is low!")
             </div>
             <div class="d-flex justify-content-center gap-2">
                 <PixelButton Variant="default" Class="py-1 px-2" OnClick='() => Navigation.NavigateTo("/quests")'>
-                    📜 GÖREV (+Erzak)
+                    📜 QUESTS (+Food)
                 </PixelButton>
                 <PixelButton Variant="gold" Class="py-1 px-2" OnClick='() => Navigation.NavigateTo("/shop")'>
-                    🛡 DEMİRCİDEN AL
+                    🛡 VISIT SHOP
                 </PixelButton>
             </div>
         </PixelBox>
@@ -126,14 +126,14 @@
     private string GetHeroDialogue()
     {
         if (GameState.CurrentCharacter.Hunger < 30)
-            return "Karnım çok acıktı... Lütfen bana erzak ver!";
+            return "I'm starving... Please give me some food!";
         if (GameState.CurrentCharacter.CurrentHp < 35)
-            return "Yaralarım sızlıyor... Dinlenmem gerek.";
+            return "My wounds hurt... I need to rest.";
         if (GameState.CurrentCharacter.Stamina < 20)
-            return "Çok yoruldum, kamp ateşinde dinlensem iyi olur.";
+            return "I'm exhausted, I should rest by the campfire.";
         if (GameState.CurrentCharacter.Level >= 5)
-            return "Kendimi çok güçlü hissediyorum! Zindanın derinliklerine inelim!";
-        return "Kamp çok huzurlu. Görevleri tamamlayıp ganimet toplayalım!";
+            return "I feel super strong! Let's delve deep into the dungeon!";
+        return "Camp is peaceful. Let's complete quests and gather loot!";
     }
 
     private void ClearFeedbackDelayed()

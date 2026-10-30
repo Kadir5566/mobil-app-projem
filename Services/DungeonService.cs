@@ -17,7 +17,7 @@ public class DungeonService : IDungeonService
     public bool IsVictory { get; private set; } = false;
     public bool IsDefeat { get; private set; } = false;
 
-    // Otomatik Keşif Durumu
+    // Automated Expedition State
     public bool IsExpeditionRunning { get; private set; } = false;
     public string? ExpeditionStatus { get; private set; }
     public string? ExpeditionResult { get; private set; }
@@ -50,7 +50,7 @@ public class DungeonService : IDungeonService
         await _gameStateService.ConsumeStaminaAsync(15);
         IsExpeditionRunning = true;
         ExpeditionResult = null;
-        ExpeditionStatus = $"Kat {CurrentFloor}'e iniliyor... Meşaleler yakıldı.";
+        ExpeditionStatus = $"Descending to Floor {CurrentFloor}... Torches lit.";
         NotifyCombatChange();
 
         _ = Task.Run(async () =>
@@ -58,16 +58,16 @@ public class DungeonService : IDungeonService
             try
             {
                 await Task.Delay(1200);
-                ExpeditionStatus = $"Kat {CurrentFloor} canavarları ile çarpışılıyor...";
+                ExpeditionStatus = $"Battling monsters on Floor {CurrentFloor}...";
                 NotifyCombatChange();
 
                 await Task.Delay(1400);
-                ExpeditionStatus = "Terk edilmiş zindan sandığı açılıyor...";
+                ExpeditionStatus = "Opening an abandoned dungeon chest...";
                 NotifyCombatChange();
 
                 await Task.Delay(1000);
 
-                // Ganimet ve Hasar Hesabı
+                // Loot and Damage Calculation
                 var scale = 1.0 + (CurrentFloor - 1) * 0.25;
                 var xpReward = (int)(45 * scale);
                 var goldReward = (int)(35 * scale);
@@ -82,22 +82,22 @@ public class DungeonService : IDungeonService
                 if (Random.Shared.Next(100) < 35)
                 {
                     await _gameStateService.AddRewardsAsync(0, 0, 1);
-                    bonusItems.Add("1 Erzak (Et)");
+                    bonusItems.Add("1 Food (Meat)");
                 }
 
-                var bonusStr = bonusItems.Count > 0 ? $" Ekstra Bulunan: {string.Join(", ", bonusItems)}!" : "";
+                var bonusStr = bonusItems.Count > 0 ? $" Bonus Found: {string.Join(", ", bonusItems)}!" : "";
 
-                ExpeditionResult = $"Zindan Kat {CurrentFloor} Keşif Raporu:\n" +
-                                   $"⚔ Alınan Hasar: -{damageTaken} HP\n" +
-                                   $"✨ Kazanılan XP: +{xpReward} XP\n" +
-                                   $"💰 Toplanan Altın: +{goldReward} G\n" +
+                ExpeditionResult = $"Dungeon Floor {CurrentFloor} Expedition Report:\n" +
+                                   $"⚔ Damage Taken: -{damageTaken} HP\n" +
+                                   $"✨ XP Gained: +{xpReward} XP\n" +
+                                   $"💰 Gold Looted: +{goldReward} G\n" +
                                    bonusStr;
 
                 CurrentFloor++;
             }
             catch (Exception ex)
             {
-                ExpeditionResult = "Keşif sırasında beklenmeyen bir sarsıntı oldu: " + ex.Message;
+                ExpeditionResult = "An unexpected tremor occurred during the expedition: " + ex.Message;
             }
             finally
             {
@@ -126,8 +126,8 @@ public class DungeonService : IDungeonService
 
         SpawnMonsterForCurrentFloor();
 
-        AddLog($"--- KAT {CurrentFloor} GİRİŞİ ---");
-        AddLog($"Karanlıktan vahşi bir {CurrentMonster!.Name} çıktı!");
+        AddLog($"--- ENTERING FLOOR {CurrentFloor} ---");
+        AddLog($"A wild {CurrentMonster!.Name} emerged from the shadows!");
         NotifyCombatChange();
         return true;
     }
@@ -137,9 +137,9 @@ public class DungeonService : IDungeonService
         var floorScale = 1.0 + (CurrentFloor - 1) * 0.3;
         var monsterType = (CurrentFloor % 3) switch
         {
-            1 => ("Yeşil Slime", 45, 10, 2, "slime"),
-            2 => ("Mağara Goblini", 70, 16, 5, "goblin"),
-            _ => ("İskelet Muhafız", 100, 24, 8, "skeleton")
+            1 => ("Green Slime", 45, 10, 2, "slime"),
+            2 => ("Cave Goblin", 70, 16, 5, "goblin"),
+            _ => ("Skeleton Guard", 100, 24, 8, "skeleton")
         };
 
         var scaledHp = (int)(monsterType.Item2 * floorScale);
@@ -170,7 +170,7 @@ public class DungeonService : IDungeonService
         var finalDmg = Math.Max(1, playerDmg + variance);
 
         CurrentMonster.CurrentHp = Math.Max(0, CurrentMonster.CurrentHp - finalDmg);
-        AddLog($"⚔ Kılıcını savurdun! {CurrentMonster.Name} canavarına {finalDmg} hasar verdin.");
+        AddLog($"⚔ You swung your sword! Dealt {finalDmg} damage to {CurrentMonster.Name}.");
 
         if (CurrentMonster.CurrentHp <= 0)
         {
@@ -185,7 +185,7 @@ public class DungeonService : IDungeonService
     {
         if (!InCombat || CurrentMonster == null || IsVictory || IsDefeat) return;
 
-        AddLog("🛡 Kalkanını kaldırdın ve savunma pozisyonu aldın!");
+        AddLog("🛡 You raised your shield and braced for impact!");
         await MonsterTurnAsync(playerDefending: true);
     }
 
@@ -196,11 +196,11 @@ public class DungeonService : IDungeonService
         var used = await _itemService.ConsumePotionAsync();
         if (!used)
         {
-            AddLog("Çantanda Can İksiri kalmadı!");
+            AddLog("You have no Health Potions left in your bag!");
             return false;
         }
 
-        AddLog("🧪 Şifalı Can İksiri içtin! +50 Can yenilendi.");
+        AddLog("🧪 You drank a Health Potion! Restored +50 HP.");
         await MonsterTurnAsync();
         return true;
     }
@@ -212,13 +212,13 @@ public class DungeonService : IDungeonService
         var used = await _itemService.ConsumeBombAsync();
         if (!used)
         {
-            AddLog("Çantanda Siyah Bomba kalmadı!");
+            AddLog("You have no Black Bombs left in your bag!");
             return false;
         }
 
         var bombDmg = 85 + Random.Shared.Next(-5, 6);
         CurrentMonster.CurrentHp = Math.Max(0, CurrentMonster.CurrentHp - bombDmg);
-        AddLog($"💣 BOOOOM! Siyah Bombayı fırlattın! {CurrentMonster.Name} canavarına {bombDmg} BÜYÜK PATLAMA HASARI!");
+        AddLog($"💣 BOOOOM! You threw a Black Bomb! Dealt {bombDmg} MASSIVE BLAST DAMAGE to {CurrentMonster.Name}!");
 
         if (CurrentMonster.CurrentHp <= 0)
         {
@@ -244,14 +244,14 @@ public class DungeonService : IDungeonService
         var finalDmg = Math.Max(1, monsterDmg + variance);
 
         await _gameStateService.ApplyCombatDamageAsync(finalDmg);
-        AddLog($"💥 {CurrentMonster.Name} sana saldırdı! {finalDmg} hasar aldın.");
+        AddLog($"💥 {CurrentMonster.Name} attacked you! You took {finalDmg} damage.");
 
         if (_gameStateService.CurrentCharacter.CurrentHp <= 0)
         {
             IsDefeat = true;
             InCombat = false;
-            AddLog("☠ Yaraların çok ağırlaştı ve bilincini kaybettin...");
-            AddLog("Zindanın çıkışına kamp ateşine sürüklendin.");
+            AddLog("☠ Your wounds grew too severe and you lost consciousness...");
+            AddLog("You were dragged back to safety by the campfire.");
         }
 
         NotifyCombatChange();
@@ -263,14 +263,14 @@ public class DungeonService : IDungeonService
 
         IsVictory = true;
         InCombat = false;
-        AddLog($"★ {CurrentMonster.Name} mağlup edildi!");
+        AddLog($"★ {CurrentMonster.Name} was defeated!");
 
         var xp = CurrentMonster.RewardXp;
         var gold = CurrentMonster.RewardGold;
         var food = Random.Shared.Next(100) < 40 ? 1 : 0;
 
         await _gameStateService.AddRewardsAsync(xp, gold, food);
-        AddLog($"🏆 Ganimet: +{xp} XP, +{gold} Altın" + (food > 0 ? ", +1 Erzak (Et)" : ""));
+        AddLog($"🏆 Loot: +{xp} XP, +{gold} Gold" + (food > 0 ? ", +1 Food (Meat)" : ""));
 
         NotifyCombatChange();
     }
@@ -294,7 +294,7 @@ public class DungeonService : IDungeonService
         IsDefeat = false;
         CurrentMonster = null;
         CombatLogs.Clear();
-        AddLog("🏃 Zindandan kaçtın ve güvenli kampa döndün.");
+        AddLog("🏃 You fled the dungeon and returned safely to camp.");
         NotifyCombatChange();
         return Task.CompletedTask;
     }

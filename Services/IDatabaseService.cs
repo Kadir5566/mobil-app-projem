@@ -12,7 +12,7 @@ public interface IDatabaseService
     Task UpdateQuestAsync(QuestItem quest);
     Task DeleteQuestAsync(int id);
 
-    // Eşyalar & Demirci
+    // Items & Blacksmith
     Task<List<GameItem>> GetGameItemsAsync();
     Task SaveGameItemAsync(GameItem item);
 }

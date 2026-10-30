@@ -13,7 +13,7 @@ public class GameStateService : IGameStateService
     public int TotalDefense { get; private set; } = 6;
     public string HeroAnimationState { get; set; } = "idle";
 
-    // Level ve XP Yönetimi
+    // Level and XP Management
     public int Level => CurrentCharacter.Level;
     public int CurrentXp => CurrentCharacter.CurrentXp;
     public int RequiredXp => CurrentCharacter.RequiredXp > 0 ? CurrentCharacter.RequiredXp : CurrentCharacter.Level * 100;
@@ -31,7 +31,7 @@ public class GameStateService : IGameStateService
         {
             CurrentCharacter = await _databaseService.GetCharacterAsync();
             
-            // Zaman bazlı pasif mekanik kontrolü (15 dakikada bir acıkma ve enerji dolumu)
+            // Time-based passive mechanics check (hunger decay and stamina regen every 15 minutes)
             var elapsed = DateTime.UtcNow - CurrentCharacter.LastTickAt;
             if (elapsed.TotalMinutes >= 15)
             {
@@ -64,13 +64,13 @@ public class GameStateService : IGameStateService
     {
         if (CurrentCharacter.FoodCount <= 0)
         {
-            return "Erzak kalmadı! Görev panosundan görev tamamla.";
+            return "Out of food! Complete quests on the Quest Board.";
         }
 
         if (CurrentCharacter.Hunger >= 100)
         {
             await TriggerHeroAnimationAsync("eat", 600);
-            return "Karakter zaten tamamen tok! (Açlık: 100/100)";
+            return "Your hero is already completely full! (Hunger: 100/100)";
         }
 
         CurrentCharacter.FoodCount--;
@@ -81,7 +81,7 @@ public class GameStateService : IGameStateService
         await _databaseService.SaveCharacterAsync(CurrentCharacter);
         await TriggerHeroAnimationAsync("eat", 1000);
         NotifyStateChanged();
-        return "Nefis! Karakterin karnı doydu. (+35 Açlık, +15 Can)";
+        return "Delicious! Your hero is fed. (+35 Hunger, +15 HP)";
     }
 
     public async Task<string> RestHeroAsync()
@@ -89,7 +89,7 @@ public class GameStateService : IGameStateService
         if (CurrentCharacter.Stamina >= 100 && CurrentCharacter.CurrentHp >= CurrentCharacter.MaxHp)
         {
             await TriggerHeroAnimationAsync("idle", 500);
-            return "Karakter zaten tamamen dinlenmiş ve zinde! (100/100)";
+            return "Your hero is already fully rested and energized! (100/100)";
         }
 
         CurrentCharacter.Stamina = Math.Min(100, CurrentCharacter.Stamina + 45);
@@ -100,7 +100,7 @@ public class GameStateService : IGameStateService
         await _databaseService.SaveCharacterAsync(CurrentCharacter);
         await TriggerHeroAnimationAsync("idle", 600);
         NotifyStateChanged();
-        return "Kamp ateşinde dinlendin. (+45 Enerji, +30 Can, -8 Açlık)";
+        return "Rested by the campfire. (+45 Stamina, +30 HP, -8 Hunger)";
     }
 
     public async Task AddXpAsync(int xp)
@@ -117,7 +117,7 @@ public class GameStateService : IGameStateService
         var didLevelUp = false;
         var required = CurrentCharacter.RequiredXp > 0 ? CurrentCharacter.RequiredXp : CurrentCharacter.Level * 100;
 
-        // Seviye Atlama (Level Up) Döngüsü
+        // Level-Up Loop
         while (CurrentCharacter.CurrentXp >= required)
         {
             CurrentCharacter.CurrentXp -= required;
@@ -125,9 +125,9 @@ public class GameStateService : IGameStateService
             CurrentCharacter.RequiredXp = CurrentCharacter.Level * 100;
             required = CurrentCharacter.RequiredXp;
 
-            // Seviye atlama ödülleri ve kalıcı stat artışı
+            // Level-up rewards and permanent stat increases
             CurrentCharacter.MaxHp += 20;
-            CurrentCharacter.CurrentHp = CurrentCharacter.MaxHp; // Canı fulle
+            CurrentCharacter.CurrentHp = CurrentCharacter.MaxHp; // Full HP restore
             CurrentCharacter.BaseStrength += 4;
             CurrentCharacter.BaseDefense += 3;
             didLevelUp = true;

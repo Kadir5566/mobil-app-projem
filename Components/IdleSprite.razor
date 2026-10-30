@@ -35,7 +35,7 @@ else if (!string.IsNullOrEmpty(_errorMessage))
 }
 else
 {
-    <div class="text-muted small">Animasyon yükleniyor...</div>
+    <div class="text-muted small">Loading animation...</div>
 }
 
 @code {
@@ -66,7 +66,7 @@ else
             var jsonString = await ReadJsonFileAsync();
             if (string.IsNullOrWhiteSpace(jsonString))
             {
-                _errorMessage = "Sprite verisi okunamadı.";
+                _errorMessage = "Could not read sprite data.";
                 return;
             }
 
@@ -85,12 +85,12 @@ else
             }
             else
             {
-                _errorMessage = "Sprite kareleri bulunamadı.";
+                _errorMessage = "No sprite frames found.";
             }
         }
         catch (Exception ex)
         {
-            _errorMessage = $"Animasyon yüklenirken hata oluştu: {ex.Message}";
+            _errorMessage = $"Error loading animation: {ex.Message}";
         }
     }
 
@@ -98,7 +98,7 @@ else
     {
         var cleanPath = JsonPath.TrimStart('/');
 
-        // 1. Android ve paket içi varlıklar (MAUI FileSystem)
+        // 1. Android and packaged assets (MAUI FileSystem)
         try
         {
             using var stream = await FileSystem.OpenAppPackageFileAsync("wwwroot/" + cleanPath);
@@ -115,7 +115,7 @@ else
         }
         catch { }
 
-        // 2. Doğrudan dosya sistemi (Windows / Geliştirme ortamı)
+        // 2. Direct filesystem access (Windows / Development environment)
         try
         {
             var basePath = AppContext.BaseDirectory;
@@ -127,7 +127,7 @@ else
         }
         catch { }
 
-        // 3. WebView fetch yöntemi (Her platformda çalışan evrensel yedek)
+        // 3. WebView fetch fallback (cross-platform universal fallback)
         try
         {
             var jsCode = $"(async () => {{ const r = await fetch('{cleanPath}'); return await r.text(); }})()";

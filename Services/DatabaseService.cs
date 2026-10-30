@@ -21,12 +21,12 @@ public class DatabaseService : IDatabaseService
             var dbPath = Path.Combine(FileSystem.AppDataDirectory, "retro_rpg.db");
             var conn = new SQLiteAsyncConnection(dbPath);
 
-            // Tabloları oluştur
+            // Create tables
             await conn.CreateTableAsync<Character>();
             await conn.CreateTableAsync<QuestItem>();
             await conn.CreateTableAsync<GameItem>();
 
-            // 1. Karakter Kontrolü ve Tohumlama
+            // 1. Character check and seeding
             Character? character = null;
             try
             {
@@ -41,7 +41,7 @@ public class DatabaseService : IDatabaseService
                 var defaultChar = new Character
                 {
                     Id = 1,
-                    Name = "Piksel Şövalye",
+                    Name = "Pixel Knight",
                     Level = 1,
                     CurrentXp = 0,
                     RequiredXp = 100,
@@ -58,7 +58,7 @@ public class DatabaseService : IDatabaseService
                 await conn.InsertAsync(defaultChar);
             }
 
-            // 2. Görevler Kontrolü ve Tohumlama
+            // 2. Quests check and seeding
             int questCount = 0;
             try
             {
@@ -72,14 +72,14 @@ public class DatabaseService : IDatabaseService
             {
                 var sampleQuests = new List<QuestItem>
                 {
-                    new() { Title = "1 Bardak Su İç", Description = "Gerçek hayatta hidrasyon çok önemli!", Difficulty = QuestDifficulty.Easy, IsCompleted = false },
-                    new() { Title = "30 Dakika Odaklanarak Çalış", Description = "Telefonu bırak ve hedefine odaklan.", Difficulty = QuestDifficulty.Medium, IsCompleted = false },
-                    new() { Title = "1 Saat Yürüyüş / Egzersiz Yap", Description = "Fiziksel zindeliğini koru.", Difficulty = QuestDifficulty.Hard, IsCompleted = false }
+                    new() { Title = "Drink 1 Glass of Water", Description = "Staying hydrated in real life is essential!", Difficulty = QuestDifficulty.Easy, IsCompleted = false },
+                    new() { Title = "Focus & Study for 30 Minutes", Description = "Put your phone down and focus on your goal.", Difficulty = QuestDifficulty.Medium, IsCompleted = false },
+                    new() { Title = "Walk / Exercise for 1 Hour", Description = "Keep up your physical fitness.", Difficulty = QuestDifficulty.Hard, IsCompleted = false }
                 };
                 await conn.InsertAllAsync(sampleQuests);
             }
 
-            // 3. GameItems Kontrolü ve Tohumlama
+            // 3. GameItems check and seeding
             int itemsCount = 0;
             try
             {
@@ -94,7 +94,7 @@ public class DatabaseService : IDatabaseService
                 var defaultCatalog = GameItemCatalog.GetDefaults();
                 foreach (var item in defaultCatalog)
                 {
-                    item.Id = 0; // SQLite AutoIncrement sıradaki ID'yi atasın
+                    item.Id = 0; // Let SQLite AutoIncrement assign the next ID
                     await conn.InsertAsync(item);
                 }
             }
@@ -131,7 +131,7 @@ public class DatabaseService : IDatabaseService
         return new Character
         {
             Id = 1,
-            Name = "Piksel Şövalye",
+            Name = "Pixel Knight",
             Level = 1,
             CurrentXp = 0,
             RequiredXp = 100,
@@ -241,7 +241,7 @@ public class DatabaseService : IDatabaseService
                 {
                     foreach (var item in list)
                     {
-                        item.Name ??= "Eşya";
+                        item.Name ??= "Item";
                         item.Description ??= "";
                         item.IconKey ??= "sword";
                     }
@@ -254,7 +254,7 @@ public class DatabaseService : IDatabaseService
             System.Diagnostics.Debug.WriteLine($"[GetGameItemsAsync Error] {ex}");
         }
 
-        // Hata durumunda in-memory katalog döndürülür
+        // Return in-memory catalog as fallback on error
         return GameItemCatalog.GetDefaults();
     }
 

@@ -12,7 +12,7 @@ public interface IGameStateService
     int TotalDefense { get; }
     string HeroAnimationState { get; set; }
 
-    // Level ve XP Durumları
+    // Level and XP State
     int Level { get; }
     int CurrentXp { get; }
     int RequiredXp { get; }
