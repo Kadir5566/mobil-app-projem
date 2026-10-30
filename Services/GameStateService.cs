@@ -8,9 +8,9 @@ public class GameStateService : IGameStateService
     public event Action? OnChange;
     public event Action<int>? OnLevelUp;
 
-    public PlayerStats CurrentCharacter { get; private set; } = new();
-    public int TotalStrength { get; private set; } = 10;
-    public int TotalDefense { get; private set; } = 5;
+    public Character CurrentCharacter { get; private set; } = new();
+    public int TotalStrength { get; private set; } = 12;
+    public int TotalDefense { get; private set; } = 6;
     public string HeroAnimationState { get; set; } = "idle";
 
     // Level ve XP Yönetimi
@@ -27,21 +27,31 @@ public class GameStateService : IGameStateService
 
     public async Task InitializeAsync()
     {
-        CurrentCharacter = await _databaseService.GetPlayerStatsAsync();
-        
-        // Zaman bazlı pasif mekanik kontrolü (15 dakikada bir acıkma ve enerji dolumu)
-        var elapsed = DateTime.UtcNow - CurrentCharacter.LastTickAt;
-        if (elapsed.TotalMinutes >= 15)
+        try
         {
-            var intervals = (int)(elapsed.TotalMinutes / 15);
-            CurrentCharacter.Hunger = Math.Max(0, CurrentCharacter.Hunger - (intervals * 5));
-            CurrentCharacter.Stamina = Math.Min(100, CurrentCharacter.Stamina + (intervals * 5));
-            CurrentCharacter.LastTickAt = DateTime.UtcNow;
-            await _databaseService.SavePlayerStatsAsync(CurrentCharacter);
-        }
+            CurrentCharacter = await _databaseService.GetCharacterAsync();
+            
+            // Zaman bazlı pasif mekanik kontrolü (15 dakikada bir acıkma ve enerji dolumu)
+            var elapsed = DateTime.UtcNow - CurrentCharacter.LastTickAt;
+            if (elapsed.TotalMinutes >= 15)
+            {
+                var intervals = (int)(elapsed.TotalMinutes / 15);
+                CurrentCharacter.Hunger = Math.Max(0, CurrentCharacter.Hunger - (intervals * 5));
+                CurrentCharacter.Stamina = Math.Min(100, CurrentCharacter.Stamina + (intervals * 5));
+                CurrentCharacter.LastTickAt = DateTime.UtcNow;
+                await _databaseService.SaveCharacterAsync(CurrentCharacter);
+            }
 
-        await RefreshStatsWithEquipmentAsync();
-        NotifyStateChanged();
+            await RefreshStatsAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[GameStateService.InitializeAsync Error] {ex}");
+        }
+        finally
+        {
+            NotifyStateChanged();
+        }
     }
 
     public void DismissLevelUpCelebration()
@@ -54,7 +64,7 @@ public class GameStateService : IGameStateService
     {
         if (CurrentCharacter.FoodCount <= 0)
         {
-            return "Erzak kalmadı! Görev panosundan görev tamamla veya Demirci'den al.";
+            return "Erzak kalmadı! Görev panosundan görev tamamla.";
         }
 
         if (CurrentCharacter.Hunger >= 100)
@@ -68,7 +78,7 @@ public class GameStateService : IGameStateService
         CurrentCharacter.CurrentHp = Math.Min(CurrentCharacter.MaxHp, CurrentCharacter.CurrentHp + 15);
         CurrentCharacter.LastTickAt = DateTime.UtcNow;
 
-        await _databaseService.SavePlayerStatsAsync(CurrentCharacter);
+        await _databaseService.SaveCharacterAsync(CurrentCharacter);
         await TriggerHeroAnimationAsync("eat", 1000);
         NotifyStateChanged();
         return "Nefis! Karakterin karnı doydu. (+35 Açlık, +15 Can)";
@@ -87,7 +97,7 @@ public class GameStateService : IGameStateService
         CurrentCharacter.Hunger = Math.Max(0, CurrentCharacter.Hunger - 8);
         CurrentCharacter.LastTickAt = DateTime.UtcNow;
 
-        await _databaseService.SavePlayerStatsAsync(CurrentCharacter);
+        await _databaseService.SaveCharacterAsync(CurrentCharacter);
         await TriggerHeroAnimationAsync("idle", 600);
         NotifyStateChanged();
         return "Kamp ateşinde dinlendin. (+45 Enerji, +30 Can, -8 Açlık)";
@@ -128,18 +138,18 @@ public class GameStateService : IGameStateService
             LastLeveledUpTo = CurrentCharacter.Level;
             ShowLevelUpCelebration = true;
             OnLevelUp?.Invoke(CurrentCharacter.Level);
-            await TriggerHeroAnimationAsync("eat", 1500); // Kutlama sevinç hareketi
+            await TriggerHeroAnimationAsync("eat", 1500);
         }
 
-        await _databaseService.SavePlayerStatsAsync(CurrentCharacter);
-        await RefreshStatsWithEquipmentAsync();
+        await _databaseService.SaveCharacterAsync(CurrentCharacter);
+        await RefreshStatsAsync();
         NotifyStateChanged();
     }
 
     public async Task ApplyCombatDamageAsync(int damage)
     {
         CurrentCharacter.CurrentHp = Math.Max(0, CurrentCharacter.CurrentHp - damage);
-        await _databaseService.SavePlayerStatsAsync(CurrentCharacter);
+        await _databaseService.SaveCharacterAsync(CurrentCharacter);
         await TriggerHeroAnimationAsync("hurt", 500);
         NotifyStateChanged();
     }
@@ -147,41 +157,23 @@ public class GameStateService : IGameStateService
     public async Task HealHeroAsync(int amount)
     {
         CurrentCharacter.CurrentHp = Math.Min(CurrentCharacter.MaxHp, CurrentCharacter.CurrentHp + amount);
-        await _databaseService.SavePlayerStatsAsync(CurrentCharacter);
+        await _databaseService.SaveCharacterAsync(CurrentCharacter);
         NotifyStateChanged();
     }
 
     public async Task ConsumeStaminaAsync(int amount)
     {
         CurrentCharacter.Stamina = Math.Max(0, CurrentCharacter.Stamina - amount);
-        await _databaseService.SavePlayerStatsAsync(CurrentCharacter);
+        await _databaseService.SaveCharacterAsync(CurrentCharacter);
         NotifyStateChanged();
     }
 
-    public async Task RefreshStatsWithEquipmentAsync()
+    public Task RefreshStatsAsync()
     {
-        try
-        {
-            var items = await _databaseService.GetItemsAsync();
-            var equippedItems = items?.Where(i => i != null && i.IsEquipped).ToList() ?? new List<Item>();
-
-            var bonusStr = equippedItems.Sum(i => i.BonusStrength);
-            var bonusDef = equippedItems.Sum(i => i.BonusDefense);
-
-            var hero = CurrentCharacter ?? new PlayerStats();
-            TotalStrength = hero.BaseStrength + bonusStr;
-            TotalDefense = hero.BaseDefense + bonusDef;
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[GameStateService.RefreshStatsWithEquipmentAsync Error] {ex}");
-            TotalStrength = CurrentCharacter?.BaseStrength ?? 10;
-            TotalDefense = CurrentCharacter?.BaseDefense ?? 5;
-        }
-        finally
-        {
-            NotifyStateChanged();
-        }
+        TotalStrength = CurrentCharacter.BaseStrength;
+        TotalDefense = CurrentCharacter.BaseDefense;
+        NotifyStateChanged();
+        return Task.CompletedTask;
     }
 
     public async Task TriggerHeroAnimationAsync(string animation, int durationMs = 800)

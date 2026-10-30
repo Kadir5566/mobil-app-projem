@@ -7,7 +7,7 @@ public interface IGameStateService
     event Action? OnChange;
     event Action<int>? OnLevelUp;
 
-    PlayerStats CurrentCharacter { get; }
+    Character CurrentCharacter { get; }
     int TotalStrength { get; }
     int TotalDefense { get; }
     string HeroAnimationState { get; set; }
@@ -28,6 +28,6 @@ public interface IGameStateService
     Task ApplyCombatDamageAsync(int damage);
     Task HealHeroAsync(int amount);
     Task ConsumeStaminaAsync(int amount);
-    Task RefreshStatsWithEquipmentAsync();
+    Task RefreshStatsAsync();
     Task TriggerHeroAnimationAsync(string animation, int durationMs = 800);
 }

@@ -41,10 +41,6 @@
             <span class="tab-icon">⚔</span>
             <span class="tab-text">ZİNDAN</span>
         </NavLink>
-        <NavLink class="retro-tab" href="shop">
-            <span class="tab-icon">🛡</span>
-            <span class="tab-text">DEMİRCİ</span>
-        </NavLink>
     </nav>
 
     <!-- Level-Up Celebration Modal Overlay -->
@@ -67,10 +63,10 @@
                     <div class="text-warning mb-1">📈 MAKSİMUM CAN: +20 HP</div>
                     <div class="text-danger mb-1">⚔ TEMEL GÜÇ: +4 STR</div>
                     <div class="text-info mb-1">🛡 TEMEL DEFANS: +3 DEF</div>
-                    <div class="text-secondary">✨ SONRAKİ SEVİYE: @(GameState.RequiredXp) XP</div>
+                    <div class="text-secondary">✨ SONRAKİ SEVİYE: @(GameState?.RequiredXp ?? 100) XP</div>
                 </div>
 
-                <PixelButton Variant="gold" Class="py-3 px-4 w-100" OnClick="() => GameState.DismissLevelUpCelebration()">
+                <PixelButton Variant="gold" Class="py-3 px-4 w-100" OnClick="() => GameState?.DismissLevelUpCelebration()">
                     ★ HARİKA! DEVAM ET ★
                 </PixelButton>
             </div>

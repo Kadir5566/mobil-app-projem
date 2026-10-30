@@ -86,11 +86,8 @@
                 @(GameState.CurrentCharacter.FoodCount == 0 ? "🍗 Erzakın kalmadı!" : "⚡ Enerjin azaldı!")
             </div>
             <div class="d-flex justify-content-center gap-2">
-                <PixelButton Variant="default" Class="py-1 px-2" OnClick='() => Navigation.NavigateTo("/quests")'>
+                <PixelButton Variant="gold" Class="py-1 px-3" OnClick='() => Navigation.NavigateTo("/quests")'>
                     📜 GÖREV TAMAMLA (+Erzak)
-                </PixelButton>
-                <PixelButton Variant="gold" Class="py-1 px-2" OnClick='() => Navigation.NavigateTo("/shop")'>
-                    🛡 DEMİRCİDEN AL
                 </PixelButton>
             </div>
         </PixelBox>

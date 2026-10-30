@@ -22,7 +22,6 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IGameStateService, GameStateService>();
 		builder.Services.AddSingleton<IQuestService, QuestService>();
 		builder.Services.AddSingleton<IDungeonService, DungeonService>();
-		builder.Services.AddSingleton<IInventoryService, InventoryService>();
 
 #if DEBUG
 		builder.Services.AddBlazorWebViewDeveloperTools();
