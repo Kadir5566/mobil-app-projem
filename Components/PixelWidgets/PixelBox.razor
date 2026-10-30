@@ -1,6 +1,6 @@
 @namespace App.Components.PixelWidgets
 
-<div class="pixel-box @(GoldBorder ? "pixel-box-gold" : "") @Class" style="@Style">
+<div class="pixel-box @(GoldBorder ? "pixel-box-gold" : "") @Class" style="@Style" @onclick="HandleClick" @attributes="AdditionalAttributes">
     @ChildContent
 </div>
 
@@ -9,4 +9,15 @@
     [Parameter] public bool GoldBorder { get; set; } = false;
     [Parameter] public string Class { get; set; } = "";
     [Parameter] public string Style { get; set; } = "";
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private async Task HandleClick(MouseEventArgs e)
+    {
+        if (OnClick.HasDelegate)
+        {
+            await OnClick.InvokeAsync(e);
+        }
+    }
 }
+

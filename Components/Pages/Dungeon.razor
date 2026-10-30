@@ -224,8 +224,15 @@
 
     private async void OnCombatUpdated()
     {
-        await RefreshConsumablesAsync();
-        await InvokeAsync(StateHasChanged);
+        try
+        {
+            await RefreshConsumablesAsync();
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Dungeon.OnCombatUpdated Error] {ex}");
+        }
     }
 
     private async Task RefreshConsumablesAsync()

@@ -3,14 +3,16 @@
 @inject IGameStateService GameState
 @implements IDisposable
 
-<div class="container-fluid p-0">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <h3 class="m-0" style="font-size: 13px; color: var(--pixel-gold);">🛡 DEMİRCİ & ÇANTA</h3>
-        <div class="stat-badge stat-gold" style="font-size: 10px;">
-            💰 @(GameState?.CurrentCharacter?.Gold ?? 0) G
-        </div>
-    </div>
+<ErrorBoundary>
+    <ChildContent>
+        <div class="container-fluid p-0">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="m-0" style="font-size: 13px; color: var(--pixel-gold);">🛡 DEMİRCİ & ÇANTA</h3>
+                <div class="stat-badge stat-gold" style="font-size: 10px;">
+                    💰 @(GameState?.CurrentCharacter?.Gold ?? 0) G
+                </div>
+            </div>
 
     <!-- Stats & Equipment Summary Card -->
     <PixelBox Class="mb-3 p-2 text-center" Style="background-color: #12141d;">
@@ -44,7 +46,7 @@
     @if (_activeTab == "shop")
     {
         <PixelBox GoldBorder="true" Class="mb-3 p-2" Style="background: radial-gradient(circle at top left, #2c2217 0%, #12141d 85%); cursor: pointer;"
-                  @onclick="OnBlacksmithTapped">
+                  OnClick="OnBlacksmithTapped">
             <div class="d-flex align-items-center gap-3">
                 <!-- Blacksmith Avatar -->
                 <div class="d-flex flex-column align-items-center flex-shrink-0">
@@ -200,6 +202,13 @@
         </div>
     }
 </div>
+    </ChildContent>
+    <ErrorContent>
+        <div class="alert alert-danger p-3 text-center my-3" style="font-family: var(--pixel-font); font-size: 9px; background-color: #721c24; border: 2px solid #f5c6cb; color: #fff;">
+            ⚠️ Demirci yüklenirken bir sorun oluştu. Lütfen tekrar deneyin.
+        </div>
+    </ErrorContent>
+</ErrorBoundary>
 
 @code {
     private string _activeTab = "shop";
@@ -229,18 +238,29 @@
 
     private async void OnStateChanged()
     {
-        await ReloadDataAsync();
-        await InvokeAsync(StateHasChanged);
+        try
+        {
+            await ReloadDataAsync();
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Shop.OnStateChanged Error] {ex}");
+        }
     }
 
     private async Task ReloadDataAsync()
     {
         try
         {
-            _allItems = await ItemService.GetAllItemsAsync();
-            _inventoryItems = await ItemService.GetInventoryItemsAsync();
-            _equippedWeapon = await ItemService.GetEquippedWeaponAsync();
-            _equippedArmor = await ItemService.GetEquippedArmorAsync();
+            var items = await ItemService.GetAllItemsAsync();
+            _allItems = items ?? new List<GameItem>();
+            _inventoryItems = _allItems.Where(i => i.IsPurchased || i.IsEquipped || 
+                                                  (i.Category == ItemCategory.Bomb && i.Quantity > 0) || 
+                                                  (i.Category == ItemCategory.Potion && i.Quantity > 0))
+                                       .ToList();
+            _equippedWeapon = _allItems.FirstOrDefault(i => i.Category == ItemCategory.Weapon && i.IsEquipped);
+            _equippedArmor = _allItems.FirstOrDefault(i => i.Category == ItemCategory.Armor && i.IsEquipped);
         }
         catch (Exception ex)
         {
